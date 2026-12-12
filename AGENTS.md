@@ -1,0 +1,11 @@
+# Working on Blade & Banner
+
+The director uses an iPad and should never need a terminal. Handle setup, code, tests, deployment checks and routine decisions. Give direct GitHub links for any necessary intervention. Report verified facts, outstanding issues, what is playable, and the next task in plain English.
+
+1. Read README.md, PROGRESS.md, ROADMAP.md, GAME_DESIGN.md, ARCHITECTURE.md and CHANGELOG.md before changing code. Inspect Git status and preserve user edits. Pick up from the latest approved milestone. Keep each change playable and avoid speculative rewrites.
+2. Work on a feature branch from current main. Keep main for approved work. Open a pull request with scope, test evidence, save implications and limitations. Do not claim a deployment until the Pages job succeeds and the published game loads. Never commit secrets or build output.
+3. Preserve Phaser, strict TypeScript, Vite and static hosting under /Blade-and-Banner/. Bundle all assets locally, document provenance and licenses, use original setting and art, and avoid paid dependencies and external AI services.
+4. Keep simulation deterministic, independent from browser APIs and rendering. Use data definitions and stable identifiers. Persist durable state only. Validate loads, migrate old saves when practical and test compatibility before changing schemas.
+5. Implement complete interactions. No fake controls, placeholder purchases or unsupported claims. Design touch first, support mouse and keyboard, and keep panels scrollable. Preserve all previous gameplay. Avoid per-frame DOM rebuilds and profile large populations before increasing limits.
+6. Use Node 24. Run npm ci, npm test, npm run build, and npm run test:browser against the fresh build (browser setup in README). Add regression tests for changed rules and real browser flows. Check iPad landscape layouts, desktop, storage failures and the Pages base path. State exactly what did and did not run.
+7. Update affected documentation and always refresh PROGRESS.md and CHANGELOG.md after a task. Keep package.json, package-lock.json, title version and release notes aligned. Record important decisions and unresolved risks for the next session.
