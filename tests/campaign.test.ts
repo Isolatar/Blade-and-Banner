@@ -22,7 +22,7 @@ test('two balanced realms with unique, reachable settlements', () => {
 
 test('speed and midnight rationing are independent of frame size', () => {
   const s = start()
-  s.supplies = 1
+  s.inventory.supplies = 1
   s.minutes = 1430
   s.speed = 4
   travel(s, { x: 1200, y: 504 })
@@ -33,7 +33,7 @@ test('speed and midnight rationing are independent of frame size', () => {
   assert.equal(s.position.x,693.5)
   assert.equal(clock(s),'00:38')
   assert.equal(day(s),2)
-  assert.equal(s.supplies,0)
+  assert.equal(s.inventory.supplies,0)
   travel(s,{x:-1,y:10})
   assert.equal(s.destination?.x,1200)
 })
@@ -54,7 +54,7 @@ test('buy, rest and courier actions require a visit and cannot double pay', () =
   s.gold = 6
   buy(s); buy(s)
   assert.equal(s.gold,0)
-  assert.equal(s.supplies,8)
+  assert.equal(s.inventory.supplies,8)
   rest(s)
   assert.equal(clock(s),'16:00')
 })
@@ -71,7 +71,7 @@ test('round trip, corrupt records, version mismatch and denied storage', () => {
   write('Slot 2',s)
   data.set('blade-banner:Slot 2','{bad')
   assert.equal(latest()?.slot,'Slot 1')
-  assert.equal(valid({...s, version:2} as any),false)
+  assert.equal(valid({...s, version:3} as any),false)
   assert.equal(valid({...s, destination:{x:0,y:0,settlement:'Bluehaven'}}),false)
   Object.defineProperty(globalThis,'localStorage',{get(){throw new Error()}})
   assert.equal(write('Slot 1',s),false)

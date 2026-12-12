@@ -1,0 +1,22 @@
+{
+  "state": {
+    "version": 1,
+    "position": {
+      "x": 573.9925903640029,
+      "y": 461.53920560500285
+    },
+    "destination": {
+      "x": 1120,
+      "y": 456,
+      "settlement": "Bluehaven"
+    },
+    "minutes": 725.1918973075356,
+    "speed": 2,
+    "gold": 120,
+    "supplies": 7,
+    "health": 100,
+    "deliveries": 0,
+    "letter": "Bluehaven"
+  },
+  "time": 1797112824000
+}

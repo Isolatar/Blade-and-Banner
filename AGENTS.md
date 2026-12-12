@@ -9,3 +9,7 @@ The director uses an iPad and should never need a terminal. Handle setup, code, 
 5. Implement complete interactions. No fake controls, placeholder purchases or unsupported claims. Design touch first, support mouse and keyboard, and keep panels scrollable. Preserve all previous gameplay. Avoid per-frame DOM rebuilds and profile large populations before increasing limits.
 6. Use Node 24. Run npm ci, npm test, npm run build, and npm run test:browser against the fresh build (browser setup in README). Add regression tests for changed rules and real browser flows. Check iPad landscape layouts, desktop, storage failures and the Pages base path. State exactly what did and did not run.
 7. Update affected documentation and always refresh PROGRESS.md and CHANGELOG.md after a task. Keep package.json, package-lock.json, title version and release notes aligned. Record important decisions and unresolved risks for the next session.
+
+## Campaign regression checks
+
+Keep tests/fixtures/courier-v1.json as an unmodified legacy record. Maintain the full courier, recruitment, upkeep and reload journey alongside new scenarios. Do not reuse retired troop IDs or reorder the stored roster. Calculate costs and previews from the same definitions. Exercise time boundaries during both travel and settlement rest. Never test against a player's real browser saves.

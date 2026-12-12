@@ -1,6 +1,11 @@
 import { realms, type Place } from './world.ts'
 
 const paths = {
+  company: 'M8 4a4 4 0 1 0 .01 0M1 21v-2a7 6 0 0 1 14 0v2zM16 4a4 4 0 0 1 0 8M17 14q6 0 6 7h-5',
+  guard: 'M12 2q4 3 9 3v6q0 6-9 11-9-5-9-11V5q5 0 9-3zM12 3v18M4 10h16',
+  leaf: 'M4 20Q-1 4 21 3q0 19-17 17zM2 22L16 8M8 16V9m2 5h6',
+  horse: 'M3 21h16l-3-3q-2-3-1-6l4 2 3-3-5-7V2l-4 2C6 4 3 11 3 21ZM16 8h.5M9 10q-3 4-3 8',
+  honey: 'M5 4V2h14v2M6 6h12l3 4v8l-3 4H6l-3-4v-8zM3 10h18M12 12l3 3-1 3h-4l-1-3z',
   compass: 'M12 2v4m0 12v4M2 12h4m12 0h4M9 15l1-5 5-1-1 5z M4 12a8 8 0 1 0 16 0 8 8 0 1 0-16 0',
   atlas: 'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17',
   menu: 'M3 5h18M3 12h18M3 19h18',

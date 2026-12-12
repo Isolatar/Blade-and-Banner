@@ -3,7 +3,9 @@ import '@fontsource/cinzel/latin-700.css'
 import './style.css'
 import { icon, building } from './art.ts'
 import { places, place, realms, type Place, type Point, onMap, distance } from './world.ts'
-import { advance, buy, clock, courier, day, hour, local, offer, price, rest, reward, start, travel, type Campaign } from './simulation.ts'
+import { deliveryPay, pace, advance, buy, clock, courier, day, hour, local, offer, price, rest, reward, start, travel, type Campaign } from './simulation.ts'
+import { affordable, size, wages, foodDays, overloaded } from './company.ts'
+import { showCompany, warning, report, type Tab } from './company-panel.ts'
 import { latest, read, slots, write } from './saves.ts'
 import type { Atlas } from './map.ts'
 
@@ -32,6 +34,7 @@ function notify(text: string) {
 
 function close() { dialog.close() }
 function panel(heading: string, body='', kicker='The Vale of Arven') {
+  dialog.classList.remove('company')
   el('panel').innerHTML = `<button class="close" aria-label="Close">×</button>
     <small>${kicker}</small><h2>${heading}</h2>${body}`
   ;(dialog.querySelector('.close') as HTMLButtonElement).onclick = close
@@ -108,7 +111,7 @@ function saves(saving: boolean) {
   for (const slot of slots) {
     if (slot==='Autosave' && saving) continue
     const record = read(slot)
-    const detail = record ? `Day ${day(record.state)} · ${record.state.gold} gold · ${new Date(record.time).toLocaleString()}` : 'Empty'
+    const detail = record ? `Day ${day(record.state)} · ${record.state.gold} gold · Party of ${size(record.state)} · ${new Date(record.time).toLocaleString()}` : 'Empty'
     const save = () => {
       if (write(slot,state)) {
         close()
@@ -125,8 +128,10 @@ function saves(saving: boolean) {
 function guide() {
   panel('How to Play',`<p><strong>Explore.</strong> Tap open land to travel. Drag to pan, pinch or use + and − to zoom. The compass finds Rowan.</p>
   <p><strong>Visit.</strong> Select a settlement or open the map directory. Travel there, then take a letter across the river for ${reward} gold. Select the route to check your destination.</p>
-  <p><strong>Provisions.</strong> Each midnight costs one supply. Without food you travel at half speed. Rest for eight hours or buy supplies in any settlement.</p>
-  <p><strong>Time.</strong> Menus pause time. Use the clock controls to pause or change speed. On a keyboard use Space, 1/2/4, arrows or WASD, +/−, C to center and Esc for menus.</p>
+  <p><strong>Provisions.</strong> Each traveller eats one food at midnight. Without food you travel at half speed. Rest for eight hours or buy supplies in any settlement.</p>
+  <p><strong>Company.</strong> Tap the people icon to inspect your party or inventory. In a settlement you can hire escorts and buy goods. Every escort who stays from letter pickup to delivery earns a bonus.</p>
+  <p><strong>Upkeep.</strong> Pay wages and feed your recruits at midnight. A shortfall costs 25 morale per resource. At 25 or below after a shortfall, your newest recruit deserts. Share a honey cake to raise morale.</p>
+  <p><strong>Time.</strong> Menus pause time. Use the clock controls to pause or change speed. On a keyboard use Space, 1/2/4, arrows or WASD, +/−, C to center, P for party, I for inventory and Esc for menus.</p>
   <p><strong>Saves.</strong> Continue opens the latest save. Autosaves and three manual slots stay in this browser. Clearing site data removes them.</p>`)
   action('Understood',close,'primary')
 }
@@ -141,12 +146,20 @@ function menu() {
     else confirmAction('Leave without saving?', 'Browser storage is unavailable. Unsaved progress will be lost.', 'Leave',showTitle)
   })
 }
+function company(tab:Tab='Party') {
+  const here=local(state)
+  showCompany(state,tab,{
+    panel, changed:()=>{ autosave(); refresh() },
+    back:()=>here ? inspect(here) : close()
+  })
+}
 function stats() {
   panel('Rowan',`<p>Level 1 · Unaligned adventurer</p>
     <dl><dt>Health</dt><dd>${state.health} / 100</dd>
-    <dt>Gold</dt><dd>${state.gold}</dd><dt>Supplies</dt><dd>${state.supplies} days</dd>
-    <dt>Party size</dt><dd>1</dd><dt>Letters delivered</dt><dd>${state.deliveries}</dd></dl>`,
+    <dt>Gold</dt><dd>${state.gold}</dd><dt>Supplies</dt><dd>${foodDays(state)} days</dd>
+    <dt>Party size</dt><dd>${size(state)}</dd><dt>Daily wages</dt><dd>${wages(state)} gold</dd><dt>Letters delivered</dt><dd>${state.deliveries}</dd></dl>`,
     'Character')
+  action('Party & inventory',()=>company())
   if (state.letter) action('Letter to '+state.letter,()=>inspect(place(state.letter!)!))
 }
 function directory() {
@@ -170,7 +183,7 @@ function inspect(p: Place) {
   panel(p.name,building(p)+'<p>'+p.lore+'</p>',p.type+' · Kingdom of '+realms[p.realm].name)
   if (!here) {
     const from = state.position
-    const minutes = Math.ceil(distance(from,p)/(state.supplies?1.5:0.75))
+    const minutes = Math.ceil(distance(from,p)/pace(state))
     action(`Travel here · ~${Math.max(1,Math.ceil(minutes/60))} h`,()=>{
       close()
       move(p,p.name)
@@ -180,19 +193,30 @@ function inspect(p: Place) {
     return
   }
   const perform = (fn:(s: Campaign)=>void) => {
+    const before=day(state)
     fn(state)
     autosave()
     refresh()
     inspect(p)
+    if (day(state)!==before) el('panel').querySelector('.balance')!.insertAdjacentHTML('afterend','<div class="risk">'+report(state)+'</div>')
   }
-  el('panel').insertAdjacentHTML('beforeend',`<p class="balance">Day ${day(state)} · ${clock(state)} &nbsp; / &nbsp; ${state.gold} gold · ${state.supplies} supplies</p>`)
+  el('panel').insertAdjacentHTML('beforeend',`<p class="balance">Day ${day(state)} · ${clock(state)} &nbsp; / &nbsp; ${state.gold} gold · ${state.inventory.supplies} supplies</p>`)
+  const shortfall=warning(state)
+  if (shortfall) el('panel').insertAdjacentHTML('beforeend','<div class="risk">'+shortfall+'</div>')
   if (!state.letter) {
-    action('Take letter to '+offer(state)!.name+' · +'+reward+' gold on delivery',()=>perform(courier),'primary')
+    action('Take letter to '+offer(state)!.name+' · +'+deliveryPay(state)+' gold on delivery',()=>perform(courier),'primary')
   } else if (state.letter===p.name) {
-    action('Deliver letter · +'+reward+' gold',()=>perform(courier),'primary')
+    action('Deliver letter · +'+deliveryPay(state)+' gold',()=>perform(courier),'primary')
   } else action('View route to '+state.letter,()=>inspect(place(state.letter!)!))
-  action('Buy 1 supply · '+price+' gold',()=>perform(buy),'',state.gold<price)
-  action('Rest for 8 hours',()=>perform(rest))
+  action('Recruit & manage party',()=>company('Recruit'))
+  action('Inventory & provisions',()=>company('Inventory'))
+  action('Buy 1 supply · '+price+' gold',()=>perform(buy),'',!affordable(state,'supplies'))
+  action('Rest for 8 hours',()=>{
+    if (!shortfall || hour(state)<16 || !state.roster.length) return perform(rest)
+    panel('Rest past midnight?', '<p>'+shortfall+'</p>')
+    action('Rest anyway',()=>perform(rest),'primary')
+    action('Cancel',()=>inspect(p))
+  })
   action('Leave',close)
 }
 
@@ -203,25 +227,32 @@ function refresh() {
   const display = clock(s)+(paused?' · Paused':'')
   const time = el('date').querySelector('small')
   if (time && time.textContent!==display) time.textContent=display
-  const key = [day(s),hour(s),s.health,s.gold,s.supplies,s.letter,s.speed,paused,goal?.settlement,!!goal,here?.name].join()
+  const key = [day(s),hour(s),s.health,s.gold,size(s),s.morale,s.inventory.honey,s.inventory.supplies,s.letter,s.speed,paused,goal?.settlement,!!goal,here?.name].join()
   if (lastHUD===key) return
   lastHUD = key
-  el('resources').innerHTML = `<span title="Health">${icon('heart')}${s.health}</span><span title="Gold">${icon('gold')}${s.gold}</span><span title="Supplies">${icon('food')}${s.supplies}</span>`
+  el('company').innerHTML = icon('company')+'<b>'+size(s)+'</b>'
+  const risk=warning(s)
+  const alert=[risk,overloaded(s)?'Overloaded · Half speed':''].filter(Boolean).join(' · ')
+  el('warning').hidden=!alert
+  el('warning').textContent=alert
+  el('resources').innerHTML = `<span title="Health">${icon('heart')}${s.health}</span><span title="Gold">${icon('gold')}${s.gold}</span><span title="Supplies">${icon('food')}${s.inventory.supplies}</span>`
   el('date').innerHTML = icon(hour(s)<6||hour(s)>=19?'moon':'sun')+`<span>Day ${day(s)}<small>${display}</small></span>`
   el('pause').innerHTML = icon(paused?'play':'pause')
   el('pause').setAttribute('aria-label',paused?'Resume time':'Pause time')
   speeds.forEach(b=>b.setAttribute('aria-pressed',String(!paused && Number(b.dataset.speed)===s.speed)))
   const label = goal ? goal.settlement || 'Travelling' : here?.name || (s.letter?'To '+s.letter:'The Wilds')
   const note = goal ? 'Tap to stop' : here ? 'Visit settlement' : s.letter?'View letter':'View settlements'
-  el('route').innerHTML = icon(s.letter?'mail':'banner')+`<span>${label}<small>${s.supplies?note:'No food · Slow travel'}</small></span>`
+  el('route').innerHTML = icon(s.letter?'mail':'banner')+`<span>${label}<small>${s.inventory.supplies?note:'No food · Slow travel'}</small></span>`
 }
 
 function tick(dt: number) {
   if (!running || paused || document.hidden || dialog.open) return
+  const before=day(state)
   const arrival = advance(state,dt)
   refresh()
   if (arrival) inspect(place(arrival)!)
-  if (arrival || performance.now()-lastSave>10000) autosave()
+  if (day(state)!==before && !arrival) notify(report(state))
+  if (arrival || day(state)!==before || performance.now()-lastSave>10000) autosave()
 }
 function speed(n?: number) {
   if (n===1 || n===2 || n===4) {
@@ -247,6 +278,8 @@ button('center').innerHTML = icon('compass')
 button('menu').onclick = menu
 button('atlas').onclick = directory
 button('hero').onclick = stats
+button('company').onclick = ()=>company()
+button('warning').onclick = ()=>company(overloaded(state)?'Inventory':'Party')
 button('route').onclick = ()=>{
   const here = local(state)
   if (state.destination) {
@@ -270,6 +303,8 @@ window.addEventListener('keydown',e=>{
   }
   if (key==='escape') { e.preventDefault(); menu() }
   if (['1','2','4'].includes(key)) speed(Number(key))
+  if (key==='p') company()
+  if (key==='i') company('Inventory')
   if (key==='c') atlas.center()
   if (key==='+' || key==='=') atlas.magnify(1.25)
   if (key==='-') atlas.magnify(0.8)

@@ -1,19 +1,22 @@
-# Progress · 0.1.0 · 12 December 2026
+# Progress · 0.2.0 · 12 December 2026
 
-## Milestone 1
+## Release status
 
-The playable build is ready for review. Starting repository contained a starter README only. Branch codex/campaign-foundations introduces the project, campaign and release workflow. The first public release depends on Pages setup and merge approval. Check GitHub Actions and the published site before changing that status.
+- Milestone 1 merged in [PR #1](https://github.com/Isolatar/Blade-and-Banner/pull/1) at 21a6453. [GitHub Actions](https://github.com/Isolatar/Blade-and-Banner/actions/runs/49033920015) passed verification and deployment. WebKit loaded the public v0.1.0 title, all ten settlements and the Amberholt travel panel at [the Pages site](https://isolatar.github.io/Blade-and-Banner/).
+- Milestone 2 is implemented on codex/company-management. At handoff the director's approval and merge to main are pending. No Pages setting changes are needed. Verify the main deployment job and the v0.2.0 title after merging.
 
-- Delivered a title, guide, Continue, save manager, original artwork and a responsive Phaser campaign. Two kingdoms own ten visitable locations.
-- Rowan travels, pans, zooms, follows a route, takes letters, buys food and rests. Time, food and money persist. Menus pause time.
-- Delivery infrastructure includes a lockfile, project-relative assets, pull request tests and a main-only deployment job. The connector received HTTP 403 when trying to enable Pages. In repository Settings → Pages choose GitHub Actions as Source. The account owner can do this from Safari. Approval is manual. No branch protection was configured.
+## Playable now on the review branch
 
-## Evidence
+Rowan can hire up to eight local recruits, inspect and dismiss each member, earn escort pay on full courier trips, carry food and honey cakes, share cakes and discard goods. Midnight pays wages, consumes supplies, replenishes local pools and updates morale. The newest recruit can desert after a shortage. A warning shows what is missing before midnight. Party shows the most recent charges. Travel remains possible even at zero gold and food.
 
-A clean npm ci, four Node test cases, strict TypeScript check and production build passed. Seven Playwright checks passed on the production path, covering a complete delivery, manual slot restoration, reload, pause, movement, pan, zoom and layout changes. Chromium ran a two-touch injection test. That test is skipped on WebKit because it uses Chromium's DevTools protocol. WebKit ran simulated tablet taps and rotation. Visual review at 1024 × 768 covered the title, terrain and travel panel. The rotation regression now covers changing to portrait and back. No physical iPad or public deployment was verified during development.
+The four save keys are unchanged. Existing v1 records migrate in memory with solo Rowan, previous progress and exact food counts. Overweight packs remain intact and slow travel. Manual slots are untouched until the player overwrites them. New v2 records are incompatible with the earlier game. See ARCHITECTURE.md for durable identifiers and migration.
 
-## Limitations and next work
+## Verification
 
-- Straight-line routes ignore terrain. The river and mountains are artwork. There is no AI, combat, recruitment, ownership change, equipment or political simulation yet. Level and health are starting values. Food costs are fixed and no time passes offline.
-- Local saves can disappear when site data is cleared. Private previews and Pages have different origins. Avoid playing the same campaign in multiple tabs. Low frame rates can slow time. Physical Safari pinch, backgrounding and touch targets need a device smoke test.
-- After confirming the release, implement milestone 2 from ROADMAP.md. Start with v1 fixtures, a schema migration, roster and inventory definitions, then recruit pools, upkeep and touch panels. Do not introduce battles in that milestone.
+A clean npm ci, 12 Node simulation/storage cases and a strict TypeScript production build passed. Eleven Playwright checks passed locally. Both Chromium and touch-enabled WebKit completed the original delivery and a migrated courier journey including recruitment, inventory, travel across midnight, save/load, dismissal and a separate shortage and desertion scenario. WebKit ran simulated tablet taps and rotation. The two-touch injection check runs only in Chromium and is skipped on WebKit. Reviewed the new panels at 1024 × 690 and fixed the party counter layout. No physical iPad was available.
+
+## Limits and next steps
+
+- Saves stay with their browser origin. Clearing site data, private mode or conflicting tabs can lose progress. The private preview is separate from Pages.
+- Travel is straight-line. Terrain is illustrative. There are no autonomous armies, battles, troop experience, equipment or political simulation yet. The inventory currently contains two goods. Party size and costs are early balance choices.
+- After release verification, start milestone 3 with a small opt-in battle and a campaign result that applies once. Keep stable troop IDs, protect v1 and v2 saves, test retreat and return to the map, and measure frame times before scaling battles. See ROADMAP.md.
