@@ -1,3 +1,4 @@
+import { promote, upgradeXP } from './results.ts'
 import { icon } from './art.ts'
 import { affordable, available, capacity, discard, dismiss, foodDays, forecast, goods, items,
   overloaded, partyLimit, roles, shareCake, size, stockLimit, troops, wages, weight,
@@ -108,7 +109,16 @@ export function showCompany(s:Campaign, tab:Tab, ui:Options, message='') {
       const t=troops[m.role]
       const div=row(`${badge(m.role)}<div class="entry"><b>${t.name} #${m.id} · ${t.role}</b>
         <small>${m.origin} · Joined day ${m.joined}</small>
-        <small>${t.wage} gold/day · Carries ${t.carry} kg · +${t.tip} gold/trip</small></div>`)
+        <small>${t.wage} gold/day · Carries ${t.carry} kg · +${t.tip} gold/trip</small>
+        <small>${m.xp} XP · ${m.wounded?'Wounded · Rest to heal':'Ready'}${m.speciality?' · '+m.speciality:''}</small></div>`)
+      if(m.xp>=upgradeXP && !m.speciality) {
+        button(div,'Promote',()=>{
+          ui.panel('Promote #'+m.id,'<p>Choose one permanent specialisation for this '+t.name+'.</p>','Veteran · '+m.xp+' XP')
+          button(panel,'Warden · +25 health',()=>change(promote(s,m.id,'warden'),'Warden promoted.'),'primary')
+          button(panel,'Vanguard · +5 power',()=>change(promote(s,m.id,'vanguard'),'Vanguard promoted.'))
+          button(panel,'Cancel',()=>open(tab))
+        })
+      }
       button(div,'Dismiss',()=>{
         const excess=weight(s)>capacity(s)-t.carry
         const losesBonus=s.letter && m.id<s.escortCutoff

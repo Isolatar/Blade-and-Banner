@@ -22,7 +22,9 @@ const limits: Record<Place['type'], Pool> = {
 }
 export const stockLimit = (p: Place, role: Role) => limits[p.type][role]
 
-export type Soldier = { id:number; role:Role; origin:string; joined:number }
+export type Speciality = 'warden'|'vanguard'|null
+export function novice() { return {xp:0, wounded:false, speciality:null as Speciality} }
+export type Soldier = ReturnType<typeof novice> & { id:number; role:Role; origin:string; joined:number }
 type Report = {
   day:number; paid:number; owed:number; eaten:number; required:number
   moraleChange:number; deserter:Role|null
@@ -114,6 +116,8 @@ export function validCompany(s:Company,day:number) {
   for (const m of s.roster) {
     if (!m || !count(m.id) || m.id<=last || m.id>=s.nextId || !roles.includes(m.role)
       || !places.some(p=>p.name===m.origin) || !count(m.joined) || m.joined<1 || m.joined>day) return false
+    if (!count(m.xp) || typeof m.wounded!=='boolean' ||
+        (m.speciality!==null && m.speciality!=='warden' && m.speciality!=='vanguard')) return false
     last=m.id
   }
   const r=s.report

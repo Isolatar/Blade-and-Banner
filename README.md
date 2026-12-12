@@ -1,6 +1,6 @@
 # Blade & Banner
 
-A single-player medieval sandbox for iPad landscape and desktop. Version 0.2.0 takes place in the Vale of Arven. Hire a company, carry letters between rival crowns and keep your people paid and fed.
+A single-player medieval sandbox for iPad landscape and desktop. Version 0.3.0 takes place in the Vale of Arven. Recruit a company, carry letters between rival crowns and lead your people in real-time encounters.
 
 **Play on GitHub Pages** [isolatar.github.io/Blade-and-Banner/](https://isolatar.github.io/Blade-and-Banner/). The site follows approved changes on main. A pull request preview can be ahead of the live version. See [Actions](https://github.com/Isolatar/Blade-and-Banner/actions/workflows/pages.yml) for current status.
 
@@ -13,6 +13,19 @@ Open the game in Safari in landscape. Choose **New Game**. Tap **Amberholt**, we
 - Pause or adjust speed below the map. Opening a panel pauses time. Desktop controls include the mouse wheel, arrows or WASD for panning, C to center, + and − to zoom, Space to pause, 1/2/4 for speed and Esc for menus. Tab and Enter activate buttons.
 - The upper-right menu saves and loads campaigns. Continue chooses the newest valid record. A new game replaces the autosave. Keep a manual slot for campaigns you want to revisit. Saves are local to this site, device and browser. Private browsing or clearing site data can erase progress.
 
+## Your first battle
+
+Choose **Battles** on the map, then **Sunmead Road → Lead battle**. This is a one-on-one encounter if Rowan travels alone. You can also choose **Auto-resolve** to let the computer command everyone. Crown Hill has eight opponents and carries a serious risk of permanent losses.
+
+1. You start paused. Rowan wears a gold crown. Your company wears red and the Blue Mantles wear blue. Tap **Engage** to select the nearest rival or tap a specific rival. Tap **Fight**. Rowan pursues the target and fights automatically in range. Tap open ground to move freely.
+2. With recruits, choose All or a troop group. Tap **Formation** to cycle line, wedge and spread. **Move** uses your next field tap. Other orders are Follow, Hold, Charge and Flank. Change orders while paused or during play.
+3. Check the health and stamina bars. The rise increases power and the marsh slows movement. Pause to plan or confirm **Retreat** to leave. After two minutes an unfinished encounter ends in retreat.
+4. Check the report for injuries, casualties and rewards. Hand prisoners over in a settlement for eight gold each. Rest eight hours to heal injured recruits and restore up to 20 health to Rowan. Open **Party** to promote soldiers at four XP. A Warden gains 25 maximum health and a Vanguard gains five power.
+
+Each encounter refreshes at midnight. Campaign time stops during fights. Reloading in the middle of a battle returns to the pre-battle autosave if browser storage is available. After a result, the game autosaves the updated campaign. Viewing the report again never repeats the payout.
+
+Keyboard controls include **B** to open Battles, **WASD** or arrows for movement, **E** to engage, **Space** to pause and **Esc** for the retreat prompt.
+
 ## Your company
 
 Tap the **people icon** near the upper right. The number includes Rowan. On a keyboard use P for Party and I for Inventory.
@@ -22,7 +35,7 @@ Tap the **people icon** near the upper right. The number includes Rowan. On a ke
 - **Recruit** appears in settlements. Compare the available pool, how many you can hire, the price and the escort bonus. Hiring before accepting a letter earns extra gold if that recruit stays until delivery.
 - **Midnight** consumes one food per person and charges all wages. Watch for a red warning. Tap it to review the company. Either shortfall costs 25 morale. A well-supplied day restores five morale. Check Party for the latest midnight report.
 
-Saves from v0.1.0 load automatically with Rowan travelling alone and all existing food, gold and progress. Old manual slots keep their original data until you save over them. New saves require v0.2.0 or later. The private preview and GitHub Pages store progress separately.
+Saves from v0.1.0 and v0.2.0 load automatically. Older companies keep their original roster, supplies, letters and gold. Soldiers begin with zero battle XP. Old manual slots keep their original data until you save over them. New saves require v0.3.0 or later. The private preview and GitHub Pages store progress separately.
 
 ## Publishing from an iPad
 
@@ -45,10 +58,10 @@ npx playwright install --with-deps chromium webkit
 npm run test:browser
 ```
 
-Use `npm run dev` for development or `npm run preview` for the production build. Follow Vite's link ending in /Blade-and-Banner/. Browser tests start a preview server on port 4173.
+Use `npm run dev` for development or `npm run preview` for the production build. Follow Vite's link ending in /Blade-and-Banner/. Browser tests start a preview server on port 4173. To repeat the optional performance check, keep the production preview running on that port and run `node tests/profile.mjs` separately.
 
 Read [AGENTS](AGENTS.md), [design](GAME_DESIGN.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), [progress](PROGRESS.md) and [history](CHANGELOG.md).
 
 ## Credits
 
-Original world, heraldry and settlement vectors. The title illustration and terrain were generated for this project with OpenAI image generation and compressed to WebP. No generation service runs in the game. [Phaser](public/Phaser-LICENSE.txt) is MIT licensed. [Cinzel](public/Cinzel-LICENSE.txt) is distributed under SIL OFL 1.1 through Fontsource.
+Original world, heraldry and settlement vectors. The title illustration, campaign terrain, battlefield meadow and character sprite sheet were generated for this project with OpenAI image generation and compressed to WebP. No generation service runs in the game. [Phaser](public/Phaser-LICENSE.txt) is MIT licensed. [Cinzel](public/Cinzel-LICENSE.txt) is distributed under SIL OFL 1.1 through Fontsource.

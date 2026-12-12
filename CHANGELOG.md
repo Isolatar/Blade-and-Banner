@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 · 2026-12-12 · Battlefield command
+
+- Added three optional Blue Mantle encounters, a painted meadow and original character sprites. Lead Rowan in real time or resolve automatically.
+- Added individual movement and combat, three formations, group orders, terrain effects, cohesion, stamina, morale, flanking and confirmed retreat.
+- Added casualties, wounds, recovery, veteran branches, loot and prisoner handovers. The latest battle report is available without repeating rewards.
+- Added v1 and v2 migration into v3 and a company save fixture. Corrected a difference in starting positions between battle modes and prevented an extra campaign tick when Phaser wakes.
+- Added battle simulation, touch and browser checks and a performance profile for encounters up to 17 units.
+- Confirmed that v0.2.0 deployed on GitHub Pages. Version 0.3.0 is pending approval.
+
 ## 0.2.0 · 2026-12-12 · A company of travellers
 
 - Added settlement recruitment, local replenishment, individual service records, role bonuses, party limits and confirmed dismissals.

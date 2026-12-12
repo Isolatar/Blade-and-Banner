@@ -1,6 +1,7 @@
 import { valid, type Campaign } from './simulation.ts'
 
-import { company } from './company.ts'
+import { service } from './results.ts'
+import { novice, company } from './company.ts'
 
 // V1 supplies had no carrying limit. Keep the entire stack, even if it now slows travel.
 export function migrate(raw:unknown): Campaign | undefined {
@@ -8,7 +9,9 @@ export function migrate(raw:unknown): Campaign | undefined {
   let candidate=raw as Campaign
   if (raw.version===1 && 'supplies' in raw && typeof raw.supplies==='number') {
     const { supplies, ...old }=raw
-    candidate={...old, version:2, escortCutoff:0, ...company(supplies)} as Campaign
+    candidate={...old, version:3, escortCutoff:0, ...company(supplies), ...service()} as Campaign
+  } else if (raw.version===2 && 'roster' in raw && Array.isArray(raw.roster)) {
+    candidate={...raw, version:3, ...service(), roster:raw.roster.map(m=>({...m,...novice()}))} as Campaign
   }
   return valid(candidate) ? candidate : undefined
 }
