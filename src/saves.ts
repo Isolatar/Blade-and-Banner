@@ -1,5 +1,18 @@
 import { valid, type Campaign } from './simulation.ts'
 
+import { company } from './company.ts'
+
+// V1 supplies had no carrying limit. Keep the entire stack, even if it now slows travel.
+export function migrate(raw:unknown): Campaign | undefined {
+  if (!raw || typeof raw!=='object' || !('version' in raw)) return
+  let candidate=raw as Campaign
+  if (raw.version===1 && 'supplies' in raw && typeof raw.supplies==='number') {
+    const { supplies, ...old }=raw
+    candidate={...old, version:2, escortCutoff:0, ...company(supplies)} as Campaign
+  }
+  return valid(candidate) ? candidate : undefined
+}
+
 export const slots = ['Autosave', 'Slot 1', 'Slot 2', 'Slot 3'] as const
 export type Slot = typeof slots[number]
 type Record = { state: Campaign; time: number; slot: Slot }
@@ -9,8 +22,9 @@ const key = (slot: Slot) => 'blade-banner:' + slot
 export function read(slot: Slot): Record | undefined {
   try {
     const record = JSON.parse(localStorage.getItem(key(slot)) ?? 'null')
-    if (record && valid(record.state) && Number.isSafeInteger(record.time)
-      && Math.abs(record.time) < 8.64e15) return { ...record, slot }
+    const state=migrate(record?.state)
+    if (state && Number.isSafeInteger(record.time)
+      && Math.abs(record.time) < 8.64e15) return { state, time:record.time, slot }
   } catch { /* An unreadable slot must not hide other campaigns. */ }
 }
 

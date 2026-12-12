@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 
+import courierV1 from './fixtures/courier-v1.json' with {type:'json'}
+
 function controls(page: Page, touch: boolean) {
   return async (name: string | RegExp) => {
     const button = page.getByRole('button',{ name, exact:typeof name==='string' })
@@ -96,6 +98,22 @@ test('landscape sizes keep controls on screen without overlap', async({page},inf
     await page.setViewportSize({width,height})
     await expect(page.locator('canvas')).toHaveAttribute('width',String(width))
     await expect(page.locator('canvas')).toHaveAttribute('height',String(height))
+    if (width===820) {
+      await select('Center on party')
+      await expect.poll(async()=> {
+        const label=await page.locator('.place[aria-label="Bellfield"] b').boundingBox()
+        const zoom=await page.locator('.zoom').boundingBox()
+        return !!label && !!zoom && label.y+label.height<zoom.y
+      }).toBe(true)
+    }
+    const contained=await page.locator('#company').evaluate(b=>{
+      const box=b.getBoundingClientRect()
+      return [...b.children].every(child=>{
+        const rect=child.getBoundingClientRect()
+        return rect.left>=box.left && rect.right<=box.right
+      })
+    })
+    expect(contained).toBe(true)
     const collisions = await page.evaluate(()=>{
       const nodes = Array.from(document.querySelectorAll('header > *, footer, .zoom, #route'))
       const boxes = nodes.map(n=>n.getBoundingClientRect())
@@ -120,4 +138,81 @@ test('two-finger pinch zooms without setting a travel order',async({page},info)=
   await devtools.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
   await expect.poll(x).toBeLessThan(before-40)
   await expect(page.locator('#route')).toContainText('The Wilds')
+})
+
+test('migrate a courier, hire, resupply, travel, pay upkeep and restore a party', async({page},info)=>{
+  const select=controls(page,info.project.name==='tablet')
+  await page.evaluate(record=>localStorage.setItem('blade-banner:Slot 2',JSON.stringify(record)),courierV1)
+  await page.reload()
+  await select('Continue')
+  await expect(page.locator('#route')).toContainText('Bluehaven')
+  await select('4×')
+  await select(/^Deliver letter/)
+  await expect(page.locator('.balance')).toContainText('150 gold')
+  await select('Recruit & manage party')
+  await select('Hire Vale Guard for 12 gold')
+  await expect(page.locator('.ledger')).toContainText('138')
+  await select('Inventory')
+  await select('Buy Honey cake')
+  await select('Discard Honey cake')
+  await select('Cancel')
+  await expect(page.locator('.company-list')).toContainText('Honey cake × 1')
+  await select('Buy 5 · 30 gold')
+  await select('Back to Bluehaven')
+  await select(/^Take letter to Kestrel Keep/)
+  await select('Leave')
+  await select('Kestrel Keep')
+  await select(/^Travel here/)
+  await select(/^Deliver letter/)
+  await expect(page.locator('.balance')).toContainText('131 gold')
+  await select('Leave')
+  await select('Manage party')
+  await expect(page.locator('.company-list')).toContainText('Paid 2/2 gold')
+  await expect(page.locator('.company-list')).toContainText('Used 2/2 food')
+  await select('Back to Kestrel Keep')
+  await select('Leave')
+  await select('Game menu')
+  await select('Save Game')
+  await select(/^Slot 1/)
+  await page.reload()
+  await select('Load Game')
+  await select(/^Slot 1/)
+  if (await page.getByRole('button',{name:'Load game',exact:true}).isVisible()) await select('Load game')
+  await expect(page.locator('#company')).toHaveText('2')
+  await select('Manage party')
+  await expect(page.locator('.company-list')).toContainText('Bluehaven · Joined day 1')
+  await select('Inventory')
+  await expect(page.locator('.company-list')).toContainText('Supplies × 10')
+  await select('Share')
+  await expect(page.locator('.ledger')).toContainText('90 / 100')
+  await select('Party')
+  await select('Dismiss Vale Guard 1')
+  await select('Confirm dismissal')
+  await expect(page.locator('.company-list')).toContainText('Rowan travels alone')
+  const old=await page.evaluate(()=>JSON.parse(localStorage.getItem('blade-banner:Slot 2')!))
+  expect(old).toEqual(courierV1)
+})
+
+test('warn before hunger and unpaid wages, then show the desertion at rest',async({page},info)=>{
+  const select=controls(page,info.project.name==='tablet')
+  const record=structuredClone(courierV1)
+  Object.assign(record.state,{position:{x:430,y:463},minutes:1020,destination:null,
+    supplies:1,gold:13,speed:1,letter:null})
+  await page.evaluate(save=>localStorage.setItem('blade-banner:Slot 2',JSON.stringify(save)),record)
+  await page.reload()
+  await select('Continue')
+  await expect(page.locator('.place')).toHaveCount(10)
+  await select('Amberholt')
+  await select('Recruit & manage party')
+  await select('Hire Vale Guard for 12 gold')
+  await expect(page.locator('dialog')).toContainText('Shortfall at midnight')
+  await select('Hire anyway')
+  await expect(page.locator('dialog')).toContainText('Vale Guard will desert')
+  await select('Back to Amberholt')
+  await select('Rest for 8 hours')
+  await select('Rest anyway')
+  await expect(page.locator('dialog')).toContainText('Vale Guard deserted')
+  await expect(page.locator('.balance')).toContainText('0 gold · 0 supplies')
+  await select('Leave')
+  await expect(page.locator('#company')).toHaveText('1')
 })

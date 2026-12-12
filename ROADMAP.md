@@ -4,9 +4,13 @@ Every milestone ends in a playable build. Keep previous campaigns working, test 
 
 ## 1 · 0.1.0 · The Vale of Arven
 
+Released on GitHub Pages. [Deployment verification](https://github.com/Isolatar/Blade-and-Banner/actions/runs/49033920015) passed.
+
 Launch, start a campaign, explore two kingdoms with two towns, two castles and six villages, inspect a location, travel and interact there. Display status, food, gold and a clock with pause and 1×/2×/4×. Pan and zoom with touch and desktop input. Keep an autosave and three manual slots. Verify reload and a full journey in WebKit and Chromium. Build and test through GitHub Actions and verify the public Pages link after first deployment.
 
 ## 2 · 0.2.0 · A company of travellers
+
+Implemented on the review branch. Approval and deployment pending.
 
 1. Add stable troop and item definitions plus persistent roster and inventory entries. Migrate v1 campaigns with Rowan alone, retaining all existing assets, location, travel, time and active deliveries.
 2. Put priced recruits in local pools with capped replenishment. Allow inspecting, hiring and dismissing. Show affordable counts and enforce funds and party capacity at purchase.
