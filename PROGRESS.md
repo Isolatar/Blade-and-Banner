@@ -13,7 +13,7 @@ The four save keys are unchanged. Existing v1 records migrate in memory with sol
 
 ## Verification
 
-A clean npm ci, 12 Node simulation/storage cases and a strict TypeScript production build passed. Eleven Playwright checks passed locally. Both Chromium and touch-enabled WebKit completed the original delivery and a migrated courier journey including recruitment, inventory, travel across midnight, save/load, dismissal and a separate shortage and desertion scenario. WebKit ran simulated tablet taps and rotation. The two-touch injection check runs only in Chromium and is skipped on WebKit. Reviewed the new panels at 1024 × 690 and fixed the party counter layout. No physical iPad was available.
+A clean npm ci, 12 Node simulation/storage cases and a strict TypeScript production build passed. Eleven Playwright checks passed locally. Both Chromium and touch-enabled WebKit completed the original delivery and a migrated courier journey including recruitment, inventory, travel across midnight, save/load, dismissal and a separate shortage and desertion scenario. WebKit ran simulated tablet taps and rotation. The two-touch injection check runs only in Chromium and is skipped on WebKit. Reviewed the new panels at 1024 × 690 and fixed the party counter layout. At 820 × 620 the zoom controls now sit in a row to keep the Bellfield label clear when centered on Rowan. An additional 311-day simulation completed 499 deliveries and 500 JSON save round trips. No physical iPad was available.
 
 ## Limits and next steps
 

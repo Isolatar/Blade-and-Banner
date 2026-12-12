@@ -98,6 +98,14 @@ test('landscape sizes keep controls on screen without overlap', async({page},inf
     await page.setViewportSize({width,height})
     await expect(page.locator('canvas')).toHaveAttribute('width',String(width))
     await expect(page.locator('canvas')).toHaveAttribute('height',String(height))
+    if (width===820) {
+      await select('Center on party')
+      await expect.poll(async()=> {
+        const label=await page.locator('.place[aria-label="Bellfield"] b').boundingBox()
+        const zoom=await page.locator('.zoom').boundingBox()
+        return !!label && !!zoom && label.y+label.height<zoom.y
+      }).toBe(true)
+    }
     const contained=await page.locator('#company').evaluate(b=>{
       const box=b.getBoundingClientRect()
       return [...b.children].every(child=>{

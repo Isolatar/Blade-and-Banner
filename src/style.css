@@ -192,6 +192,8 @@ output { position:absolute; width:max-content; max-width:88%; top:calc(var(--top
   nav button { min-height:44px; padding:5px }
   #hero span { display:none }
   #hero img { height:32px }
+}
+@media(max-height:690px) and (min-width:750px) and (orientation:landscape), (max-height:600px) and (orientation:landscape) {
   .zoom { flex-direction:row }
   #center { margin-top:0 }
 }
