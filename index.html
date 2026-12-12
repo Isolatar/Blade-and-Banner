@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151714">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Blade &amp; Banner</title>
+  <link rel="icon" href="%BASE_URL%crest.svg">
+</head>
+<body>
+  <main id="title">
+    <div class="frame"></div>
+    <div class="cover">
+      <div class="ornament"><img src="%BASE_URL%crest.svg" alt=""></div>
+      <h1>Blade <span>&amp;</span> Banner</h1>
+      <div class="subtitle">The Vale of Arven</div>
+      <nav>
+        <button class="primary" id="new" aria-label="New Game">New Game</button>
+        <button id="continue" disabled>Continue</button>
+        <button id="load" disabled>Load Game</button>
+        <button id="guide">How to Play</button>
+      </nav>
+    </div>
+    <small>Blade &amp; Banner &nbsp; / &nbsp; v0.1.0</small>
+  </main>
+  <main id="campaign" hidden>
+    <div id="map">
+      <div id="terrain"></div>
+      <div id="markers"></div>
+      <div id="party" aria-label="Your party"><img src="%BASE_URL%crest.svg" alt=""></div>
+    </div>
+    <header>
+      <button id="hero" aria-label="Character statistics"><img src="%BASE_URL%crest.svg" alt=""><span>Rowan<small>Level 1 · Adventurer</small></span></button>
+      <div id="resources" class="bar"></div>
+      <div class="tools">
+        <button id="atlas" aria-label="Settlement directory"></button>
+        <button id="menu" aria-label="Game menu"></button>
+      </div>
+    </header>
+    <div class="zoom">
+      <button id="plus" aria-label="Zoom in">+</button>
+      <button id="minus" aria-label="Zoom out">−</button>
+      <button id="center" aria-label="Center on party"></button>
+    </div>
+    <button id="route"></button>
+    <footer class="bar">
+      <button id="pause"></button>
+      <div id="date"></div>
+      <button data-speed="1">1×</button>
+      <button data-speed="2">2×</button>
+      <button data-speed="4">4×</button>
+    </footer>
+  </main>
+  <dialog><div id="panel"></div></dialog>
+  <output aria-live="polite" hidden></output>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
