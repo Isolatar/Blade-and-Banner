@@ -1,6 +1,6 @@
 # Blade & Banner
 
-A single-player medieval sandbox for iPad landscape and desktop. Version 0.3.0 takes place in the Vale of Arven. Recruit a company, carry letters between rival crowns and lead your people in real-time encounters.
+A single-player medieval sandbox for iPad landscape and desktop. Version 0.4.0 takes place in the Vale of Arven. Follow travelling caravans, recruit a company, carry letters between rival crowns and lead your people in real-time encounters.
 
 **Play on GitHub Pages** [isolatar.github.io/Blade-and-Banner/](https://isolatar.github.io/Blade-and-Banner/). The site follows approved changes on main. A pull request preview can be ahead of the live version. See [Actions](https://github.com/Isolatar/Blade-and-Banner/actions/workflows/pages.yml) for current status.
 
@@ -13,6 +13,16 @@ Open the game in Safari in landscape. Choose **New Game**. Tap **Amberholt**, we
 - Pause or adjust speed below the map. Opening a panel pauses time. Desktop controls include the mouse wheel, arrows or WASD for panning, C to center, + and − to zoom, Space to pause, 1/2/4 for speed and Esc for menus. Tab and Enter activate buttons.
 - The upper-right menu saves and loads campaigns. Continue chooses the newest valid record. A new game replaces the autosave. Keep a manual slot for campaigns you want to revisit. Saves are local to this site, device and browser. Private browsing or clearing site data can erase progress.
 
+## Meet a travelling party
+
+Tap **World** near the lower left or press **R**. The number on the button counts parties within sight. The illuminated circle around your shield shrinks at night. All ten settlements stay on the map. The chronicle lists the last 40 local events, and **Last seen** shows where you last saw a party.
+
+1. Start a new campaign and open World promptly. Choose **Ash Fox** or tap the dark bandit seal on the river. Select **Intercept party** and wait for contact. If you paused the clock, tap play. Interception replaces the current route. Tap the route to stop. Losing sight also stops the chase.
+2. Choose **Challenge bandits**, then **Lead battle** or **Auto-resolve**. You can also walk away. A win scatters the band for 8–12 game hours. Retreat or defeat gives you a three-hour truce with that band. Open World again to see your report.
+3. Look for a green cart to buy food, a horse to hire a guard or a crown to collect prisoner bounties. If several seals overlap, select from the World list. A party may be elsewhere by the time you return.
+
+Terrain changes travel time. Between Amberholt and Bluehaven, Willow Ford is the quickest river crossing. Hills, woods and mountains slow all parties. Select a settlement for an estimate at your current pace. Midnight food and payroll changes may affect arrival.
+
 ## Your first battle
 
 Choose **Battles** on the map, then **Sunmead Road → Lead battle**. This is a one-on-one encounter if Rowan travels alone. You can also choose **Auto-resolve** to let the computer command everyone. Crown Hill has eight opponents and carries a serious risk of permanent losses.
@@ -22,7 +32,7 @@ Choose **Battles** on the map, then **Sunmead Road → Lead battle**. This is a 
 3. Check the health and stamina bars. The rise increases power and the marsh slows movement. Pause to plan or confirm **Retreat** to leave. After two minutes an unfinished encounter ends in retreat.
 4. Check the report for injuries, casualties and rewards. Hand prisoners over in a settlement for eight gold each. Rest eight hours to heal injured recruits and restore up to 20 health to Rowan. Open **Party** to promote soldiers at four XP. A Warden gains 25 maximum health and a Vanguard gains five power.
 
-Each encounter refreshes at midnight. Campaign time stops during fights. Reloading in the middle of a battle returns to the pre-battle autosave if browser storage is available. After a result, the game autosaves the updated campaign. Viewing the report again never repeats the payout.
+The three Blue Mantle contracts refresh at midnight independently of roaming bandits. Campaign time stops during fights. Reloading in the middle of a battle returns to the pre-battle autosave if browser storage is available. After a result, the game autosaves the updated campaign. Viewing the report again never repeats the payout.
 
 Keyboard controls include **B** to open Battles, **WASD** or arrows for movement, **E** to engage, **Space** to pause and **Esc** for the retreat prompt.
 
@@ -35,7 +45,7 @@ Tap the **people icon** near the upper right. The number includes Rowan. On a ke
 - **Recruit** appears in settlements. Compare the available pool, how many you can hire, the price and the escort bonus. Hiring before accepting a letter earns extra gold if that recruit stays until delivery.
 - **Midnight** consumes one food per person and charges all wages. Watch for a red warning. Tap it to review the company. Either shortfall costs 25 morale. A well-supplied day restores five morale. Check Party for the latest midnight report.
 
-Saves from v0.1.0 and v0.2.0 load automatically. Older companies keep their original roster, supplies, letters and gold. Soldiers begin with zero battle XP. Old manual slots keep their original data until you save over them. New saves require v0.3.0 or later. The private preview and GitHub Pages store progress separately.
+Saves from v0.1.0 through v0.3.0 load automatically. Your company keeps its people, resources, route, letters and battle records. A fresh population starts at the saved time. Old manual slots keep their original data until you save over them. New saves require v0.4.0 or later. The private preview and GitHub Pages store progress separately.
 
 ## Publishing from an iPad
 

@@ -1,0 +1,133 @@
+{
+  "state": {
+    "version": 3,
+    "roster": [
+      {
+        "id": 1,
+        "role": "guard",
+        "origin": "Amberholt",
+        "joined": 1,
+        "xp": 2,
+        "wounded": false,
+        "speciality": null
+      },
+      {
+        "id": 2,
+        "role": "guard",
+        "origin": "Amberholt",
+        "joined": 1,
+        "xp": 2,
+        "wounded": false,
+        "speciality": null
+      },
+      {
+        "id": 3,
+        "role": "ranger",
+        "origin": "Amberholt",
+        "joined": 1,
+        "xp": 3,
+        "wounded": false,
+        "speciality": null
+      },
+      {
+        "id": 4,
+        "role": "rider",
+        "origin": "Amberholt",
+        "joined": 1,
+        "xp": 3,
+        "wounded": false,
+        "speciality": null
+      }
+    ],
+    "nextId": 5,
+    "morale": 80,
+    "inventory": {
+      "supplies": 8,
+      "honey": 1
+    },
+    "report": null,
+    "pools": {
+      "Amberholt": {
+        "guard": 1,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Kestrel Keep": {
+        "guard": 2,
+        "ranger": 1,
+        "rider": 2
+      },
+      "Thornwick": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Fallowden": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Sunmead": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Bluehaven": {
+        "guard": 3,
+        "ranger": 2,
+        "rider": 1
+      },
+      "Greyspire": {
+        "guard": 2,
+        "ranger": 1,
+        "rider": 2
+      },
+      "Alderfen": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Highmere": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Bellfield": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      }
+    },
+    "position": {
+      "x": 430,
+      "y": 463
+    },
+    "destination": null,
+    "minutes": 629.1918973075356,
+    "speed": 1,
+    "gold": 55,
+    "health": 100,
+    "deliveries": 0,
+    "letter": "Bluehaven",
+    "escortCutoff": 5,
+    "battles": 1,
+    "prisoners": 1,
+    "fought": [
+      0
+    ],
+    "lastBattle": {
+      "serial": 1,
+      "field": 0,
+      "outcome": "Victory",
+      "automated": true,
+      "gold": 14,
+      "food": 1,
+      "prisoners": 1,
+      "fallen": [],
+      "wounded": [],
+      "experience": 10,
+      "health": 100
+    }
+  },
+  "time": 1797153713579
+}

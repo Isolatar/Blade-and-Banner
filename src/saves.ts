@@ -1,17 +1,23 @@
 import { valid, type Campaign } from './simulation.ts'
 
+import { populate } from './realm.ts'
+import { onMap } from './world.ts'
 import { service } from './results.ts'
 import { novice, company } from './company.ts'
 
 // V1 supplies had no carrying limit. Keep the entire stack, even if it now slows travel.
 export function migrate(raw:unknown): Campaign | undefined {
   if (!raw || typeof raw!=='object' || !('version' in raw)) return
-  let candidate=raw as Campaign
+  let prior:unknown=raw
   if (raw.version===1 && 'supplies' in raw && typeof raw.supplies==='number') {
     const { supplies, ...old }=raw
-    candidate={...old, version:3, escortCutoff:0, ...company(supplies), ...service()} as Campaign
+    prior={...old, version:3, escortCutoff:0, ...company(supplies), ...service()}
   } else if (raw.version===2 && 'roster' in raw && Array.isArray(raw.roster)) {
-    candidate={...raw, version:3, ...service(), roster:raw.roster.map(m=>({...m,...novice()}))} as Campaign
+    prior={...raw, version:3, ...service(), roster:raw.roster.map(m=>({...m,...novice()}))}
+  }
+  let candidate=prior as Campaign
+  if((prior as {version:number}).version===3 && onMap(candidate.position)) {
+    candidate={...candidate,version:4,realm:populate(candidate.position,candidate.minutes)}
   }
   return valid(candidate) ? candidate : undefined
 }

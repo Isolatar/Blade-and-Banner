@@ -1,3 +1,4 @@
+import { canFight } from './realm.ts'
 import type { Campaign } from './simulation.ts'
 import { distance, type Point } from './world.ts'
 import { type Role, type Speciality } from './company.ts'
@@ -37,7 +38,7 @@ export type Effect={from:Point; to:Point; ranged:boolean; age:number; amount:num
 export type Battle={
   serial:number; field:number; units:Unit[]; hero:Unit; ticks:number; outcome:Result|null
   target:number|null; destination:Point|null; axis:Point; effects:Effect[]
-  automated:boolean
+  automated:boolean; party?:number
 }
 const pos=(p:Point)=>({x:p.x,y:p.y})
 const clamp=(n:number,l:number,h:number)=>Math.min(h,Math.max(l,n))
@@ -54,9 +55,9 @@ function unit(id:number,kind:Kind,p:Point,morale:number,speciality:Speciality=nu
     slot:{x:0,y:0},flank:null,facing:id<0?-1:1,moving:false,flash:0,cohesive:true,hits:0}
 }
 
-export function createBattle(s:Campaign,field:number,automated=false):Battle {
+export function createBattle(s:Campaign,field:number,automated=false,party?:number):Battle {
   const scenario=fields[field]
-  if (!scenario || s.fought.includes(field)) throw Error('Encounter unavailable')
+  if (!scenario || (party===undefined?s.fought.includes(field):!canFight(s,party,field))) throw Error('Encounter unavailable')
   const hero=unit(0,'hero',{x:206,y:260},s.morale)
   hero.hp=Math.max(1,s.health)
   const units=[hero]
@@ -70,7 +71,7 @@ export function createBattle(s:Campaign,field:number,automated=false):Battle {
     units.push(unit(-i-1,role,{x,y},65))
   })
   const b:Battle={serial:s.battles+1, field,units,hero,ticks:0,outcome:null,
-    target:null,destination:null,axis:{x:0,y:0},effects:[],automated}
+    target:null,destination:null,axis:{x:0,y:0},effects:[],automated,party}
   command(b,'all','Follow','Line')
   for (const u of members(b,'all')) Object.assign(u,bound({x:hero.x+u.slot.x,y:hero.y+u.slot.y}))
   if(automated) command(b,'all','Charge','Line')
@@ -225,8 +226,8 @@ export function step(b:Battle) {
   else if(!units.some(u=>alive(u)&&u.side==='company')) b.outcome='Defeat'
   else if(b.ticks>=30*120) b.outcome='Retreat'
 }
-export function resolve(s:Campaign,field:number) {
-  const b=createBattle(s,field,true)
+export function resolve(s:Campaign,field:number,party?:number) {
+  const b=createBattle(s,field,true,party)
   while(!b.outcome) step(b)
   return b
 }

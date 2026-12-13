@@ -1,5 +1,6 @@
 import { command, createBattle, direct, engage, fieldHeight, fieldWidth, fields, formations, groups, members, orders,
   resolve, retreat, step, stepSeconds, type Battle, type Formation, type Group, type Order } from './battle.ts'
+import { parties } from './realm.ts'
 import { painter } from './battle-view.ts'
 import { type Report } from './results.ts'
 import type { Campaign } from './simulation.ts'
@@ -11,6 +12,9 @@ type Controls={
   enter:()=>void
   finish:(b:Battle)=>void
   close:()=>void
+}
+function title(b:{field:number;party?:number}) {
+  return b.party===undefined?fields[b.field].name:parties[b.party].name
 }
 const names={all:'All',guard:'Infantry',ranger:'Archers',rider:'Riders'}
 
@@ -26,8 +30,31 @@ export function battleReport(r:Report,ui:Controls) {
   </dl><p>${r.wounded.length?'Rest at a settlement to heal wounded recruits. ':''}
     ${r.prisoners?'Take prisoners to any settlement for a bounty. ':''}
     ${r.experience?'Check Party for promotions at 4 XP.':''}</p>`,
-    fields[r.field].name+' · '+(r.automated?'Automatic':'Live battle')+' · #'+r.serial)
+    title(r)+' · '+(r.automated?'Automatic':'Live battle')+' · #'+r.serial)
   ui.action('Return to map',ui.close,'primary')
+}
+
+export function briefing(s:Campaign,ui:Controls,i:number,back:()=>void,party?:number) {
+  const ready=1+s.roster.filter(m=>!m.wounded).length
+  const field=fields[i]
+  const lineup=groups.slice(1).map(g=>{
+    const n=field.enemies.filter(e=>e===g).length
+    return n?n+' '+(n===1 && g!=='guard'?names[g].slice(0,-1):names[g]).toLowerCase():''
+  }).filter(Boolean).join(' · ')
+  const roaming=party!==undefined
+  ui.panel(title({field:i,party}),`<p>${roaming?'Bandits':'Blue Mantles'} · ${lineup}</p>
+    <p>Field ${ready} against ${field.enemies.length}. Win ${field.gold} gold, ${field.supplies} food and a prisoner bounty.</p>
+    <p>Tap land to move Rowan or a rival to engage. Choose a group to give orders. Move uses your next tap. The rise boosts power and the marsh slows movement.</p>
+    <p>Retreat keeps casualties. ${roaming?'Victory scatters this band for 8–12 hours. Retreat or defeat grants three hours of truce.':'Retreat spends this encounter.'} Reloading during play restores the pre-battle save.</p>`,'Battle briefing')
+  ui.action('Lead battle',()=>{
+    ui.enter()
+    live(createBattle(s,i,false,party),ui.finish)
+  },'primary')
+  ui.action('Auto-resolve',()=>{
+    ui.enter()
+    ui.finish(resolve(s,i,party))
+  })
+  ui.action('Back',back)
 }
 
 export function encounters(s:Campaign,ui:Controls) {
@@ -39,23 +66,7 @@ export function encounters(s:Campaign,ui:Controls) {
   fields.forEach((field,i)=>{
     const used=s.fought.includes(i)
     ui.action(`${field.name}<small>${used?'Returns at midnight':field.enemies.length+(field.enemies.length===1?' rival':' rivals')+' · '+field.gold+' gold · '+field.supplies+' food'}</small>`,()=>{
-      const lineup=groups.slice(1).map(g=>{
-        const n=field.enemies.filter(e=>e===g).length
-        return n?n+' '+(n===1 && g!=='guard'?names[g].slice(0,-1):names[g]).toLowerCase():''
-      }).filter(Boolean).join(' · ')
-      ui.panel(field.name,`<p>Blue Mantles · ${lineup}</p>
-        <p>Field ${ready} against ${field.enemies.length}. Win ${field.gold} gold, ${field.supplies} food and a prisoner bounty.</p>
-        <p>Tap land to move Rowan or a rival to engage. Choose a group to give orders. Move uses your next tap. The rise boosts power and the marsh slows movement.</p>
-        <p>Retreat keeps casualties and spends this encounter. Reloading during play restores the pre-battle save.</p>`,'Battle briefing')
-      ui.action('Lead battle',()=>{
-        ui.enter()
-        live(createBattle(s,i),ui.finish)
-      },'primary')
-      ui.action('Auto-resolve',()=>{
-        ui.enter()
-        ui.finish(resolve(s,i))
-      })
-      ui.action('Back',back)
+      briefing(s,ui,i,back)
     },'',used)
   })
   if(s.lastBattle) ui.action('Last battle report',()=>battleReport(s.lastBattle!,ui))
@@ -66,7 +77,7 @@ function live(b:Battle,finish:(b:Battle)=>void) {
   root.id='battle'
   root.setAttribute('aria-label','Battlefield')
   root.innerHTML=`<div class="field-top">
-    <div class="field-name">${fields[b.field].name}<small id="field-health"></small></div>
+    <div class="field-name">${title(b)}<small id="field-health"></small></div>
     <div id="counts"></div>
     <button id="halt" class="primary">Fight</button>
     <button id="withdraw">Retreat</button>
@@ -192,7 +203,8 @@ function live(b:Battle,finish:(b:Battle)=>void) {
     paused=true
     updateControls()
     const confirmation=document.createElement('dialog')
-    confirmation.innerHTML='<div class="withdraw"><h2>Retreat?</h2><p>Keep injuries and losses. No loot or experience. This encounter returns at midnight.</p></div>'
+    const terms=b.party===undefined?'This encounter returns at midnight.':'A three-hour truce follows.'
+    confirmation.innerHTML='<div class="withdraw"><h2>Retreat?</h2><p>Keep injuries and losses. No loot or experience. '+terms+'</p></div>'
     root.append(confirmation)
     const actions=confirmation.querySelector<HTMLElement>('.withdraw')!
     toggle('Confirm retreat',actions,()=>{retreat(b);end()}).className='primary'

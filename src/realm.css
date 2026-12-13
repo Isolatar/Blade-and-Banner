@@ -1,0 +1,69 @@
+.campaign-actions {
+  position:absolute; z-index:2; bottom:calc(var(--bottom) + 78px); left:var(--edge);
+  display:flex; gap:7px;
+}
+.campaign-actions button { display:flex; align-items:center; gap:8px; color:var(--gold) }
+#world { position:relative }
+#world b {
+  position:absolute; right:-5px; top:-6px; background:#8a301a; color:#ffedbc;
+  border:1px solid #f6c87a; min-width:21px; line-height:19px;
+  font-size:14px; border-radius:12px;
+}
+#travellers { position:absolute; inset:0; pointer-events:none }
+.traveller {
+  position:absolute; top:0; left:0; width:48px; height:48px; padding:0;
+  border:none; background:none; box-shadow:none; touch-action:none;
+  display:grid; place-items:center; pointer-events:auto;
+}
+.seal {
+  width:40px; height:40px; display:grid; place-items:center; flex:none;
+  border:2px solid #ffe2a4; border-radius:50%; box-shadow:0 0 0 2px #372411,0 4px 6px #200f08a6,inset 0 0 8px #20100099;
+}
+.seal .icon { stroke:#fff1c5; width:24px; height:24px }
+.seal.valen { background:#8b2c20 }
+.seal.eastrill { background:#184760 }
+.seal.Caravan { background:#37542f }
+.seal.Mercenaries { background:#73491a }
+.seal.Bandits { background:#331e2c; border-color:#ff9976 }
+.seal.Bandits .icon { stroke:#ffb68f }
+.traveller .seal:after { content:""; position:absolute; top:43px; border:6px solid transparent; border-top:8px solid #f6d08a }
+.traveller.tracked .seal { outline:2px dashed #fff3be; outline-offset:5px }
+.traveller b {
+  display:none; position:absolute; top:54px; white-space:nowrap; color:#fff2c6; background:#1b1715df;
+  border:1px solid #ca9a4f; padding:2px 6px; font: bold 14px Georgia; border-radius:3px;
+}
+.detail .traveller b,.traveller:focus-visible b,.traveller:hover b { display:block }
+.geography {
+  position:absolute; left:0; top:0; pointer-events:none; white-space:nowrap;
+  font:italic bold clamp(13px,1.17vw,19px) Georgia; letter-spacing:.06em;
+  color:#392712; text-shadow:0 0 3px #ffe4ab, 0 1px 2px #ffefbe;
+}
+.night .geography { color:#ffedc6; text-shadow:0 1px 3px #160f07 }
+#panel>.seal { margin:16px auto; width:58px; height:58px }
+#panel>.seal .icon { width:33px; height:33px }
+dialog.world { width:min(722px,95%) }
+.world #panel { padding:20px 25px }
+.world h2 { margin:1px 0 11px }
+.world .ledger { margin-bottom:8px }
+.roads { display:grid; grid-template-columns:1fr 1fr; text-align:left; gap:20px }
+.roads h3 { font-size:17px; margin:11px 0 6px }
+.roads section:last-child { border-left:1px solid #bc995967; padding-left:20px }
+.roads button {
+  display:flex; align-items:center; gap:13px; padding:10px 13px; text-align:left;
+}
+.roads button span:nth-child(2) { flex:1 }
+.roads section { max-height:45vh; overflow:auto; padding:4px }
+.dispatch { font:16px/1.4 Georgia; border-bottom:1px solid #967c5240; padding:9px 0 }
+#panel button+small { margin-top:8px }
+@media(max-width:900px) {
+  .campaign-actions button { font-size:14px; padding:8px 12px }
+  #route { max-width:calc(50vw - 180px) }
+}
+@media(max-width:680px) {
+  .campaign-actions { bottom:calc(var(--bottom) + 140px) }
+  #route { max-width:48vw }
+  .world #panel { padding:18px 12px }
+  .roads { grid-template-columns:auto; gap:4px }
+  .roads section:last-child { padding-left:4px; border-left:none }
+  .roads section { max-height:none }
+}

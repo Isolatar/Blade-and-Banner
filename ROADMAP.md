@@ -21,11 +21,13 @@ Pass when a player can hire, inspect, carry items, travel across midnight, pay w
 
 ## 3 · 0.3.0 · Battlefield command
 
-Implemented on codex/battlefield-command, pending approval. Three optional contracts share a single battlefield. Maximum tested configuration is nine versus eight. Repeat the checks in ARCHITECTURE.md before increasing that limit, using device data when available.
+Released on GitHub Pages. [Deployment verification](https://github.com/Isolatar/Blade-and-Banner/actions/runs/49091874939) passed. Three optional contracts share a single battlefield. Maximum tested configuration is nine versus eight. Repeat the checks in ARCHITECTURE.md before increasing that limit, using device data when available.
 
 Offer opt-in encounters, direct character movement, individual agents, infantry, archers, cavalry, terrain, fatigue, cohesion, formation orders, charges, flanking and retreat. Add auto-resolution, prisoners, injuries, persistent soldier experience, branching upgrades and loot. Pass when both battle modes return one consistent result to the campaign without duplicated rewards. Measure performance at small sizes and record the safe limit before expanding.
 
 ## 4 · 0.4.0 · Roads in motion
+
+Implemented on codex/living-vale, pending review. The branch includes twelve parties, named terrain, a local chronicle, pursuits and encounters on the road. The next release check is to load the public game, intercept a party and verify a saved encounter result.
 
 Add seeded objectives for lords, bandits, mercenaries and caravans. Expand geography, route costs, fog of war and dated events. Pass when factions act without player intervention, terrain changes arrival times, unseen movements stay hidden and identical seeds replay across save/load. Run a long idle campaign to detect stranded parties.
 

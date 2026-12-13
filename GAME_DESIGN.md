@@ -4,20 +4,37 @@
 
 An adventurer with no title crosses a contested river valley. A living realm should make a trader, hired captain, commander and eventual sovereign equally interesting to play. Let players see costs before acting, understand losses afterwards and recover from setbacks. Keep decisions readable at iPad scale. Prefer a few interconnected systems over decorative menus. All material after the current campaign section is a design target for later milestones.
 
-## Current campaign · 0.3.0
+## Current campaign · 0.4.0
 
 Rowan starts between Amberholt and the river as a level-one, unaligned adventurer with 100 health, 120 gold and seven supplies. The sun shield marks the party. Health persists between encounters. Character level is still a starting statistic. The current loop combines exploration, courier income and optional battles. There is no final victory or defeat.
 
-The Vale of Arven is divided by a ribbon of water. The two crowns maintain an uneasy truce through harvest gifts and sealed letters. Their colors distinguish ownership on the map. Geography is illustrative in this release.
+The Vale of Arven is divided by a ribbon of water. The two crowns maintain an uneasy truce through harvest gifts and sealed letters. Their colors distinguish ownership on the map. Terrain districts change travel time. All ten settlements remain known.
 
 | Crown | Culture | Town | Castle | Villages |
 | --- | --- | --- | --- | --- |
 | Valen, crimson | Grain growers, orchard keepers and upland shepherds | Amberholt | Kestrel Keep | Thornwick, Fallowden, Sunmead |
 | Eastrill, blue | Weaver guilds, mountain guides and foresters | Bluehaven | Greyspire | Alderfen, Highmere, Bellfield |
 
-Travel proceeds in a straight line at 90 map units per game hour. One real second equals 12 game minutes at normal speed. Midnight consumes one supply per person. Running out halves movement until resupplied. Nights run from 19:00 to 06:00. The clock runs while idle on the map, stops in menus or background tabs and never advances offline. A paused player may queue a trip. Arrival at a named destination opens the visit panel.
+Travel proceeds in a straight line at a base speed of 90 map units per game hour. One real second equals 12 game minutes at normal speed. Midnight consumes one supply per person. Running out halves movement until resupplied. Nights run from 19:00 to 06:00. The clock runs while idle on the map, stops in menus or background tabs and never advances offline. A paused player may queue a trip. Arrival at a named destination opens the visit panel.
 
 Each settlement has a local story, a food seller charging six gold, free eight-hour rest and courier work. Carry one letter at a time. The destination rotates among the opposite crown's five settlements, starting with the town. Pay 30 gold plus eligible escort bonuses only on delivery at the destination. This leaves a way to earn food even at zero gold. Travel and resource consequences survive save/load.
+
+### Roads in motion
+
+New campaigns share a starting scene. The seed determines later destinations, outcomes of encounters between travellers and regrouping times. Each party travels independently while Rowan moves, waits or rests.
+
+| Travellers | Objective | Contact with Rowan |
+| --- | --- | --- |
+| Lady Merewen of Valen, Lord Oswin and Lady Iseld of Eastrill | Patrol their own crown’s settlements and pursue bandits | Pay eight gold per prisoner |
+| Copper Lances and Flint Company | Patrol either kingdom and pursue bandits | Offer one Vale Guard per stop, at the normal price and wage |
+| Honey Cart, Juniper Guild and Salt Train | Deliver goods to the other kingdom, then choose a return stop | Sell up to five spare food at six gold each per stop |
+| Ash Fox, Hollow Men, Moor Crows and Reed Jackals | Roam on both banks and hunt caravans | Fight on request, with one, three, eight and three rivals respectively |
+
+Patrols react within 155 map units and bandits pursue caravans within 125. Reconsider targets every ten game minutes. When a pursuer reaches 18 units, resolve a quick contest based on strength and a seeded roll. The loser leaves the map and regroups at its starting point 8–12 hours later. Patrols return to their travel objectives after the chase. Caravan deliveries restore roadside stock. Town prices, political control and war remain unchanged.
+
+**Terrain and sight.** Plains use full pace, hills 80%, forests 70% and mountains 55%. The Arven costs half speed except for 85% at Willow Ford. Costs apply to every traveller, on top of the player’s supply and pack penalties. Terrain districts approximate the painted geography. No part of the map is impassable. Rowan sees moving parties within 265 units, reduced to 155 from 19:00 until 06:00. A sighting retains only its date and last observed position. The chronicle remembers the last 40 witnessed events with their nearest settlement. Moving the camera reveals nothing.
+
+**Interception.** Select a visible seal or the World list to replace the current route with a pursuit. Recalculate it once per minute. Stop at contact within 48 units, on loss of sight or when cancelled. All roadside interactions are optional. Only bandits offer combat. Their strength chooses the corresponding roster and payout from the table below. The same battle rules, command options and lasting consequences apply. Disperse defeated bandits as above. A loss or retreat prevents another challenge for three hours. No daily contract is consumed.
 
 ### Company rules
 
@@ -37,7 +54,7 @@ Local pools are independent. In the order above, towns have caps of 3/2/1, castl
 
 ### Battle contracts
 
-The Blue Mantles are an independent company. Their blue livery does not represent a war with Eastrill. The map offers three opt-in encounters from anywhere, using one meadow arena with different opposing rosters. Each may be entered once per campaign day, even after a retreat. There are no random ambushes yet.
+The Blue Mantles are an independent company. Their blue livery does not represent a war with Eastrill. The map offers three opt-in encounters from anywhere, using one meadow arena with different opposing rosters. Each may be entered once per campaign day, even after a retreat. The player chooses when to fight.
 
 | Contract | Opponents | Gold | Food | Prisoners |
 | --- | --- | ---: | ---: | ---: |
@@ -63,11 +80,11 @@ Character creation will give origins, attributes and tradeoffs. Award experience
 
 ### Conflict
 
-Connect the existing battle simulation to autonomous campaign parties and local geography. Support negotiation where plausible, then offer withdrawal, simulated resolution or a real-time battlefield. Keep campaign results idempotent. Increase scale only after profiling.
+Expand the range of encounters with local battlefields. Support negotiation where plausible, then offer withdrawal, simulated resolution or a real-time battlefield. Keep campaign results idempotent. Increase scale only after profiling.
 
 ### The living realm
 
-Advance independent nobles, bandits, caravans and mercenaries through timed decisions. Parties need objectives, budgets, supplies and believable travel. Add terrain speed, crossings, fog of war and dated event history. Explain stale information by showing when a party was last seen. Record state and random seeds for repeatable tests.
+Extend the existing travel objectives and dated sightings with budgets, supplies and political consequences. Preserve repeatable campaign simulation across saves.
 
 Settlements produce, consume and store goods. Prices respond to stocks and demand. Caravans move actual goods and face wartime risk. Workshops transform inputs. Disruption creates shortages, higher food costs and contract opportunities. Taxes, wages and trade should move value between named accounts. Players see expected profit, carrying cost and travel risk before committing.
 

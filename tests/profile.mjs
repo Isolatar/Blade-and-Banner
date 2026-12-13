@@ -1,6 +1,6 @@
 // Run against a freshly built Vite preview on port 4173 in an isolated Playwright context.
 import { chromium, webkit } from '@playwright/test'
-import { start, hire } from '../src/simulation.ts'
+import { advance, start, hire } from '../src/simulation.ts'
 import { places } from '../src/world.ts'
 import { command, createBattle, engage, fields, step } from '../src/battle.ts'
 
@@ -17,6 +17,16 @@ function party(count) {
 function percentile(a,p) {
   return a.slice().sort((x,y)=>x-y)[Math.floor(p*a.length)].toFixed(3)
 }
+const world=start(71)
+world.speed=4
+const costs=[]
+for(let frame=0;frame<10000;frame++) {
+  const before=performance.now()
+  advance(world,1/30)
+  if(frame>=1000) costs.push(performance.now()-before)
+}
+console.log('Campaign simulation, 12 parties at 4x, median / 95th percentile (ms)',
+  percentile(costs,.5),percentile(costs,.95))
 for(const [field,count] of [[0,0],[1,4],[2,8]]) {
   const s=party(count)
   const times=[]
@@ -38,6 +48,28 @@ for(const browserType of [chromium,webkit]) {
   try {
     const page=await browser.newPage({viewport:{width:1024,height:768},hasTouch:true,isMobile:true,deviceScaleFactor:2})
     await page.goto('http://127.0.0.1:4173/Blade-and-Banner/')
+    await page.tap('#new')
+    await page.waitForSelector('.place')
+    await page.tap('[data-speed="4"]')
+    await page.tap('[aria-label="Bluehaven"]')
+    await page.getByRole('button',{name:/^Travel here/}).tap()
+    const campaign=await page.evaluate(async()=>{
+      const ctx=document.querySelector('#terrain canvas').getContext('2d')
+      const draw=ctx.drawImage.bind(ctx)
+      const samples=[]
+      ctx.drawImage=(...args)=>{
+        if(!(args[0] instanceof HTMLCanvasElement)) samples.push(performance.now())
+        draw(...args)
+      }
+      await new Promise(done=>setTimeout(done,4000))
+      return samples.slice(1).map((t,i)=>t-samples[i])
+    })
+    if(!campaign.length) throw Error('No campaign frames')
+    console.log(browserType.name(),campaign.length,'campaign draw intervals, median / 95th percentile (ms)',
+      percentile(campaign,.5),percentile(campaign,.95))
+    await page.goto('about:blank')
+    await page.goto('http://127.0.0.1:4173/Blade-and-Banner/')
+    await page.evaluate(()=>localStorage.clear())
     await page.evaluate(state=>localStorage.setItem('blade-banner:Slot 1',JSON.stringify({state,time:Date.now()})),party(8))
     await page.reload()
     await page.tap('#continue')

@@ -1,9 +1,10 @@
+import { canFight, conclude, parties, partyId } from './realm.ts'
 import { fields, type Battle, type Result } from './battle.ts'
 import type { Campaign } from './simulation.ts'
 import { type Speciality } from './company.ts'
 
 export type Report={
-  serial:number; field:number; outcome:Result; automated:boolean; gold:number; food:number
+  party?:number; serial:number; field:number; outcome:Result; automated:boolean; gold:number; food:number
   prisoners:number; fallen:number[]; wounded:number[]; experience:number; health:number
 }
 export type Service={
@@ -21,7 +22,8 @@ export function promote(s:Campaign,id:number,path:Exclude<Speciality,null>) {
 }
 // This is the only campaign mutation at the end of a live or automatic encounter.
 export function settle(s:Campaign,b:Battle):Report|undefined {
-  if(!b.outcome || b.serial!==s.battles+1 || s.fought.includes(b.field)) return
+  if(!b.outcome || b.serial!==s.battles+1) return
+  if(b.party===undefined?s.fought.includes(b.field):!canFight(s,b.party,b.field)) return
   const win=b.outcome==='Victory'
   const scenario=fields[b.field]
   const r:Report={
@@ -48,7 +50,11 @@ export function settle(s:Campaign,b:Battle):Report|undefined {
   s.roster=s.roster.filter(m=>!r.fallen.includes(m.id))
   s.morale=s.roster.length?Math.min(100,Math.max(0,s.morale+(win?5:b.outcome==='Defeat'?-10:0))):75
   s.battles=b.serial
-  s.fought.push(b.field)
+  if(b.party===undefined) s.fought.push(b.field)
+  else {
+    r.party=b.party
+    conclude(s,b.party,b.outcome)
+  }
   s.health=r.health
   s.gold+=r.gold
   s.inventory.supplies+=r.food
@@ -66,6 +72,7 @@ export function validService(s:Service) {
   const r=s.lastBattle
   if(!s.battles) return r===null && !s.fought.length && !s.prisoners
   return !!r && r.serial===s.battles && field(r.field) && typeof r.automated==='boolean'
+    && (r.party===undefined || (partyId(r.party) && parties[r.party].kind==='Bandits' && parties[r.party].tier===r.field))
     && ['Victory','Defeat','Retreat'].includes(r.outcome) && ids(r.wounded) && ids(r.fallen)
     && [r.gold,r.food,r.prisoners,r.experience,r.health].every(count) && r.health<=100
 }
