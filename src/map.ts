@@ -18,19 +18,19 @@ const clamp = Phaser.Math.Clamp
 const midpoint = (a: Point,b: Point) => ({ x: (a.x+b.x)/2, y: (a.y+b.y)/2 })
 const element = (id: string) => document.getElementById(id)!
 function position(el: HTMLElement,p: Point) {
-  el.style.transform = `translate3d(${p.x}px,${p.y}px,0) translate(-50%,-50%)`
+  el.style.transform = `translate(${p.x}px,${p.y}px) translate(-50%,-50%)`
 }
 
 export class Atlas extends Phaser.Scene {
   private land!: Phaser.GameObjects.Image
-  private trail!: Phaser.GameObjects.Graphics
+  private trail = element('trail')
   private focus = { x: width/2, y: height/2 }
   private ratio = 1
   private dirty = true
   private follow = false
   private tracked = {x:0,y:0}
   private hooks: Hooks
-  private mist!:Phaser.Textures.CanvasTexture
+  private mist = element('sight')
   private travellers:HTMLButtonElement[]=[]
   private party = element('party')
   private markers: { el: HTMLElement; point: Point }[] = []
@@ -41,7 +41,7 @@ export class Atlas extends Phaser.Scene {
   private down = {x:0,y:0}
   private shade = -1
   private lastMove=''
-  private lastMist=''
+  private lastProjection=''
   private lastTrail=''
 
   constructor(s: Campaign, hooks: Hooks) {
@@ -57,9 +57,6 @@ export class Atlas extends Phaser.Scene {
   create() {
     if (!this.textures.exists('vale')) return this.hooks.error()
     this.land = this.add.image(0,0,'vale').setOrigin(0)
-    this.mist=this.textures.createCanvas('sight',1,1)!
-    this.add.image(0,0,'sight').setOrigin(0)
-    this.trail = this.add.graphics()
     const layer = element('markers')
     for (const [i, realm] of Object.values(realms).entries()) {
       const el = document.createElement('div')
@@ -113,6 +110,7 @@ export class Atlas extends Phaser.Scene {
     this.follow = distance(s.position,this.focus) > 200 || !!s.destination
     this.ratio = 1
     this.dirty = true
+    this.lastProjection=''
     this.activePointers.clear()
     this.fit()
   }
@@ -188,27 +186,15 @@ export class Atlas extends Phaser.Scene {
     },{passive:false})
   }
 
-  // Cache the soft sight boundary at logical resolution, even on high-DPI tablets.
-  // Following Rowan usually leaves the circle fixed over the scrolling terrain.
-  private shadeMap({x,y}:Point,r:number) {
-    const {width,height}=this.scale
-    const key=[x,y,r,width,height].join()
-    if(key===this.lastMist) return false
-    this.lastMist=key
-    this.mist.setSize(width,height)
-    const ctx=this.mist.context
-    const color=ctx.createRadialGradient(x,y,0,x,y,r*1.2)
-    color.addColorStop(0.76/1.2,'transparent')
-    color.addColorStop(0.92/1.2,'#17263208')
-    color.addColorStop(0.99/1.2,'#18273626')
-    color.addColorStop(1/1.2,'#f1d79865')
-    color.addColorStop(1.01/1.2,'#2930383d')
-    color.addColorStop(1,'#17222c59')
-    ctx.clearRect(0,0,width,height)
-    ctx.fillStyle=color
-    ctx.fillRect(0,0,width,height)
-    this.mist.refresh()
-    return true
+  // Keep the party in the central half of the view. A deliberate recenter
+  // (compass, new journey, resize) still moves straight to the party.
+  private track(p:Point) {
+    const {x,y}=this.middle
+    const dx=this.dirty?0:x/(2*this.zoom), dy=this.dirty?0:y/(2*this.zoom)
+    this.focus.x=clamp(this.focus.x,p.x-dx,p.x+dx)
+    this.focus.y=clamp(this.focus.y,p.y-dy,p.y+dy)
+    this.tracked={...p}
+    this.dirty=true
   }
 
   update(_time: number, delta: number) {
@@ -216,18 +202,26 @@ export class Atlas extends Phaser.Scene {
     const s = this.state
     this.hooks.tick(Math.min(delta,500)/1000)
     if (this.follow && (this.dirty || distance(this.tracked,s.position)>0.001)) {
-      this.tracked = {...s.position}
-      this.focus = {...s.position}
-      this.dirty = true
+      this.track(s.position)
     }
-    const project=this.dirty
+    let project=false
     if (this.dirty) {
       const z = this.zoom
       const dx = this.middle.x/z, dy = this.middle.y/z
       this.focus.x = clamp(this.focus.x,dx,width-dx)
       this.focus.y = clamp(this.focus.y,dy,height-dy)
       const origin = this.screen({x:0,y:0})
-      this.land.setPosition(origin.x,origin.y).setScale(z)
+      const key=[origin.x,origin.y,z,this.scale.width,this.scale.height].join()
+      project=this.lastProjection!==key
+      this.lastProjection=key
+      this.dirty=false
+    }
+    // Retain the opaque terrain until the actual projection changes. Moving
+    // seals, sight and course are independent of the large Phaser surface.
+    this.cameras.main.visible=project
+    if(project) {
+      const origin=this.screen({x:0,y:0})
+      this.land.setPosition(origin.x,origin.y).setScale(this.zoom)
       for (const {el,point} of this.markers) {
         const p=this.screen(point)
         if(el.className==='geography') {
@@ -237,7 +231,6 @@ export class Atlas extends Phaser.Scene {
         position(el,p)
       }
       this.map.classList.toggle('detail',this.ratio > 1.45)
-      this.dirty = false
     }
     if (hour(s) !== this.shade) {
       this.shade = hour(s)
@@ -245,14 +238,15 @@ export class Atlas extends Phaser.Scene {
     }
     const from = this.screen(s.position)
     const range=sight(s.minutes)*this.zoom
-    const changed=this.shadeMap(from,range)
-    if(changed) position(this.party,from)
     const key=[Math.floor(s.minutes),s.position.x,s.position.y,s.destination?.party,s.battles].join()
     if(project || this.lastMove!==key) {
       this.lastMove=key
+      position(this.party,from)
+      this.mist.style.transform=`translate(${from.x}px,${from.y}px) translate(-50%,-50%) scale(${range/200})`
       let count=0
       this.travellers.forEach((el,id)=>{
-        el.hidden=!visible(s,id)
+        const hidden=!visible(s,id)
+        if(el.hidden!==hidden) el.hidden=hidden
         if(el.hidden) return
         count++
         el.classList.toggle('tracked',s.destination?.party===id)
@@ -261,22 +255,15 @@ export class Atlas extends Phaser.Scene {
       const tally=element('world').querySelector('b')!
       if(tally.textContent!==String(count)) tally.textContent=String(count)
     }
-    // The opaque painting covers the canvas. Retain it when only DOM seals or
-    // clock text change, including the entire time spent in a modal.
     const route=s.destination?[from.x,from.y,s.destination.x,s.destination.y].join():''
-    this.cameras.main.visible=project || changed || route!==this.lastTrail
-    if(!this.cameras.main.visible) return
+    if(!project && route===this.lastTrail) return
     this.lastTrail=route
-    this.trail.clear()
-    if (s.destination) {
-      const to = this.screen(s.destination)
-      const length = distance(from,to)
-      for(let i=10; i<length; i+=13) {
-        const x=from.x+(to.x-from.x)*i/length, y=from.y+(to.y-from.y)*i/length
-        this.trail.fillStyle(0x452719).fillCircle(x,y,4).fillStyle(0xffdc80).fillCircle(x,y,2.5)
-      }
-      this.trail.lineStyle(4,0x762222).strokeCircle(to.x,to.y,12)
-      this.trail.lineStyle(2,0xffdc80).strokeCircle(to.x,to.y,10)
+    this.trail.hidden=!s.destination
+    if(s.destination) {
+      const to=this.screen(s.destination)
+      const angle=Math.atan2(to.y-from.y,to.x-from.x)
+      this.trail.style.width=distance(from,to)+'px'
+      this.trail.style.transform=`translate(${from.x}px,${from.y}px) rotate(${angle}rad)`
     }
   }
 }
@@ -287,7 +274,8 @@ export function mount(s: Campaign,hooks: Hooks) {
     type: Phaser.CANVAS, parent:'terrain', clearBeforeRender:false, backgroundColor:'#352d1f',
     scale: { mode:Phaser.Scale.NONE, width:'100%', height:'100%' },
     input: { mouse:false,touch:false,keyboard:false },
-    audio: { noAudio:true }, fps:{limit:30,smoothStep:false}, scene: atlas,
+    // Allow a millisecond of timer jitter at two 60 Hz refreshes.
+    audio: { noAudio:true }, fps:{limit:31,smoothStep:false}, scene: atlas,
   })
   return atlas
 }

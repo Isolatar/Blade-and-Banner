@@ -27,11 +27,13 @@ Offer opt-in encounters, direct character movement, individual agents, infantry,
 
 ## 4 · 0.4.0 · Roads in motion
 
-Implemented on codex/living-vale, pending review. The branch includes twelve parties, named terrain, a local chronicle, pursuits and encounters on the road. The next release check is to load the public game, intercept a party and verify a saved encounter result.
+Released on GitHub Pages. [Deployment verification](https://github.com/Isolatar/Blade-and-Banner/actions/runs/49095114221) passed. Confirmed v0.4.0, an Ash Fox victory and its chronicle entry after reload in a clean WebKit session.
 
 Add seeded objectives for lords, bandits, mercenaries and caravans. Expand geography, route costs, fog of war and dated events. Pass when factions act without player intervention, terrain changes arrival times, unseen movements stay hidden and identical seeds replay across save/load. Run a long idle campaign to detect stranded parties.
 
 ## 5 · 0.5.0 · A name of your own
+
+Implemented on codex/hero-progression for review. The release check after merge is to start a named hero on the public site, recruit Linn at Amberholt, buy a coat, win Sunmead Road and retain the perk, equipment and bond through Continue.
 
 Create a hero and origins, attributes, skill experience, perks, equipment, companions and reputation. Pass when a perk and equipment change produce measurable outcomes, invalid equipment is rejected and relationships and progress survive reload.
 

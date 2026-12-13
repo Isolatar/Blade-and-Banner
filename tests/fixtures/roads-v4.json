@@ -1,0 +1,308 @@
+{
+  "state": {
+    "version": 4,
+    "roster": [
+      {
+        "id": 1,
+        "role": "guard",
+        "origin": "Amberholt",
+        "joined": 1,
+        "xp": 2,
+        "wounded": false,
+        "speciality": null
+      },
+      {
+        "id": 2,
+        "role": "guard",
+        "origin": "Amberholt",
+        "joined": 1,
+        "xp": 2,
+        "wounded": false,
+        "speciality": null
+      },
+      {
+        "id": 3,
+        "role": "ranger",
+        "origin": "Amberholt",
+        "joined": 1,
+        "xp": 3,
+        "wounded": false,
+        "speciality": null
+      },
+      {
+        "id": 4,
+        "role": "rider",
+        "origin": "Amberholt",
+        "joined": 1,
+        "xp": 3,
+        "wounded": false,
+        "speciality": null
+      }
+    ],
+    "nextId": 5,
+    "morale": 80,
+    "inventory": {
+      "supplies": 8,
+      "honey": 1
+    },
+    "report": null,
+    "pools": {
+      "Amberholt": {
+        "guard": 1,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Kestrel Keep": {
+        "guard": 2,
+        "ranger": 1,
+        "rider": 2
+      },
+      "Thornwick": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Fallowden": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Sunmead": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Bluehaven": {
+        "guard": 3,
+        "ranger": 2,
+        "rider": 1
+      },
+      "Greyspire": {
+        "guard": 2,
+        "ranger": 1,
+        "rider": 2
+      },
+      "Alderfen": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Highmere": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Bellfield": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      }
+    },
+    "position": {
+      "x": 430,
+      "y": 463
+    },
+    "destination": {
+      "x": 539.7070506830296,
+      "y": 587.369250741136,
+      "party": 1
+    },
+    "minutes": 677.1918973075356,
+    "speed": 1,
+    "gold": 55,
+    "health": 100,
+    "deliveries": 0,
+    "letter": "Bluehaven",
+    "escortCutoff": 5,
+    "battles": 1,
+    "prisoners": 1,
+    "fought": [
+      0
+    ],
+    "lastBattle": {
+      "serial": 1,
+      "field": 0,
+      "outcome": "Victory",
+      "automated": true,
+      "gold": 14,
+      "food": 1,
+      "prisoners": 1,
+      "fallen": [],
+      "wounded": [],
+      "experience": 10,
+      "health": 100
+    },
+    "realm": {
+      "seed": 1729,
+      "random": 1729,
+      "actors": [
+        {
+          "x": 731.8429408441061,
+          "y": 413.0721646657339,
+          "goal": 4,
+          "hunt": null,
+          "returnAt": 0,
+          "truce": 0,
+          "stock": 0,
+          "trips": 0,
+          "wins": 0,
+          "seen": null
+        },
+        {
+          "x": 539.7070506830296,
+          "y": 587.369250741136,
+          "goal": 5,
+          "hunt": null,
+          "returnAt": 0,
+          "truce": 0,
+          "stock": 5,
+          "trips": 0,
+          "wins": 0,
+          "seen": {
+            "at": 677,
+            "x": 539.7070506830296,
+            "y": 587.369250741136
+          }
+        },
+        {
+          "x": 420.87318550633154,
+          "y": 333.64912635335986,
+          "goal": 2,
+          "hunt": null,
+          "returnAt": 0,
+          "truce": 0,
+          "stock": 0,
+          "trips": 0,
+          "wins": 0,
+          "seen": {
+            "at": 677,
+            "x": 420.87318550633154,
+            "y": 333.64912635335986
+          }
+        },
+        {
+          "x": 832.0215980461542,
+          "y": 697.0070208544801,
+          "goal": 9,
+          "hunt": 11,
+          "returnAt": 0,
+          "truce": 0,
+          "stock": 1,
+          "trips": 0,
+          "wins": 0,
+          "seen": null
+        },
+        {
+          "x": 959.32496729745,
+          "y": 311.21116333824517,
+          "goal": 7,
+          "hunt": null,
+          "returnAt": 0,
+          "truce": 0,
+          "stock": 0,
+          "trips": 0,
+          "wins": 0,
+          "seen": null
+        },
+        {
+          "x": 1155.607063315183,
+          "y": 534.6059601955767,
+          "goal": 0,
+          "hunt": null,
+          "returnAt": 0,
+          "truce": 0,
+          "stock": 5,
+          "trips": 0,
+          "wins": 0,
+          "seen": null
+        },
+        {
+          "x": 189.98371154375172,
+          "y": 382.4892384975128,
+          "goal": 3,
+          "hunt": null,
+          "returnAt": 0,
+          "truce": 0,
+          "stock": 0,
+          "trips": 0,
+          "wins": 0,
+          "seen": {
+            "at": 677,
+            "x": 189.98371154375172,
+            "y": 382.4892384975128
+          }
+        },
+        {
+          "x": 359.9910790722106,
+          "y": 667.016124634305,
+          "goal": 4,
+          "hunt": null,
+          "returnAt": 0,
+          "truce": 0,
+          "stock": 1,
+          "trips": 0,
+          "wins": 0,
+          "seen": {
+            "at": 677,
+            "x": 359.9910790722106,
+            "y": 667.016124634305
+          }
+        },
+        {
+          "x": 1308.8866220713098,
+          "y": 419.1831160369493,
+          "goal": 5,
+          "hunt": null,
+          "returnAt": 0,
+          "truce": 0,
+          "stock": 0,
+          "trips": 0,
+          "wins": 0,
+          "seen": null
+        },
+        {
+          "x": 341.62588297566253,
+          "y": 402.0191733443826,
+          "goal": 7,
+          "hunt": null,
+          "returnAt": 0,
+          "truce": 0,
+          "stock": 5,
+          "trips": 0,
+          "wins": 0,
+          "seen": {
+            "at": 677,
+            "x": 341.62588297566253,
+            "y": 402.0191733443826
+          }
+        },
+        {
+          "x": 1113.1588313009197,
+          "y": 737.7646034008449,
+          "goal": 6,
+          "hunt": null,
+          "returnAt": 0,
+          "truce": 0,
+          "stock": 0,
+          "trips": 0,
+          "wins": 0,
+          "seen": null
+        },
+        {
+          "x": 930.7594812658572,
+          "y": 780.0981723525674,
+          "goal": 4,
+          "hunt": null,
+          "returnAt": 0,
+          "truce": 0,
+          "stock": 0,
+          "trips": 0,
+          "wins": 0,
+          "seen": null
+        }
+      ],
+      "events": []
+    }
+  },
+  "time": 1797155711609
+}

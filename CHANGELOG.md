@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 · 2026-12-13 · A name of your own
+
+- Added a name and four origins at campaign start. Open your hero with a tap or H. Raise three attributes, earn skill ranks through play and choose one permanent perk per skill.
+- Added six pieces of equipment in three slots. The outfitter, travel estimates, courier payments, rest, bounties, live battles and auto-resolution use the new bonuses.
+- Added Linn Farrow, Tor Alder and Sella Vale to the company system. Earn renown, deepen companion bonds, build settlement trust and earn better terms with individual travellers.
+- Separated moving sight and route indicators from the retained terrain. The camera now follows within a central region. Added campaign update and terrain paint measurements.
+- Added v5 saves and a travelling v4 fixture. Older campaigns receive Rowan and two free points. Previous reports give no retroactive rewards.
+- Verified the v0.4.0 deployment and saved roadside victory on Pages. Version 0.5.0 awaits approval.
+
 ## 0.4.0 · 2026-12-13 · Roads in motion
 
 - Added twelve independent parties, seeded travel, patrols, caravan routes, raids, pursuit and regrouping. Added terrain costs, named districts and travel estimates.

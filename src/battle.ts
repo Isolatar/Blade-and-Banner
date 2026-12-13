@@ -1,3 +1,4 @@
+import { battleTraits, companion, friends } from './hero.ts'
 import { canFight } from './realm.ts'
 import type { Campaign } from './simulation.ts'
 import { distance, type Point } from './world.ts'
@@ -30,7 +31,7 @@ const stats:Record<Kind,Stats>={
 
 export type Unit=Point & {
   id:number; kind:Kind; side:Side; hp:number; max:number; stamina:number
-  power:number; cooldown:number; morale:number; order:Order; formation:Formation
+  power:number; armor:number; quickness:number; name?:string; cooldown:number; morale:number; order:Order; formation:Formation
   anchor:Point; slot:Point; flank:Point|null; facing:number; moving:boolean
   flash:number; cohesive:boolean; hits:number
 }
@@ -50,7 +51,7 @@ export function members(b:Battle,g:Group) {
 function unit(id:number,kind:Kind,p:Point,morale:number,speciality:Speciality=null):Unit {
   const max=stats[kind].hp+(speciality==='warden'?25:0)
   return {...pos(p),id,kind,side:id<0?'rival':'company',hp:max,max,stamina:100,
-    power:stats[kind].power+(speciality==='vanguard'?5:0),
+    armor:0,quickness:0,power:stats[kind].power+(speciality==='vanguard'?5:0),
     cooldown:0,morale,order:id<0?'Charge':'Follow',formation:'Line',anchor:pos(p),
     slot:{x:0,y:0},flank:null,facing:id<0?-1:1,moving:false,flash:0,cohesive:true,hits:0}
 }
@@ -59,10 +60,23 @@ export function createBattle(s:Campaign,field:number,automated=false,party?:numb
   const scenario=fields[field]
   if (!scenario || (party===undefined?s.fought.includes(field):!canFight(s,party,field))) throw Error('Encounter unavailable')
   const hero=unit(0,'hero',{x:206,y:260},s.morale)
+  const bonus=battleTraits(s.hero)
+  hero.name=s.hero.name
+  hero.power+=bonus.power
+  hero.armor=bonus.protection
+  hero.quickness=bonus.pace
   hero.hp=Math.max(1,s.health)
   const units=[hero]
   for(const m of s.roster) {
-    if (!m.wounded) units.push(unit(m.id,m.role,hero,s.morale,m.speciality))
+    if(m.wounded) continue
+    const ally=unit(m.id,m.role,hero,s.morale,m.speciality)
+    ally.power+=bonus.command
+    const friend=companion(s,m.id)
+    if(friend) {
+      ally.name=friends[friend].name.split(' ')[0]
+      ally.power+=s.hero.companions[friend]!.bond
+    }
+    units.push(ally)
   }
   scenario.enemies.forEach((role,i)=>{
     const count=scenario.enemies.length
@@ -130,7 +144,7 @@ export const inMarsh=(p:Point)=>distance(p,marsh)<=marsh.r
 function move(u:Unit,goal:Point,fast=false) {
   const d=distance(u,goal)
   if(d<2) return
-  const speed=stats[u.kind].speed*(inMarsh(u)?0.52:1)*(fast?1.18:1)*(u.stamina<20?0.7:1)
+  const speed=stats[u.kind].speed*(1+u.quickness/100)*(inMarsh(u)?0.52:1)*(fast?1.18:1)*(u.stamina<20?0.7:1)
   const k=Math.min(1,speed*stepSeconds/d)
   u.x+=(goal.x-u.x)*k
   u.y+=(goal.y-u.y)*k
@@ -142,7 +156,7 @@ function strike(b:Battle,u:Unit,t:Unit) {
   const flank=(u.x-t.x)*t.facing < -20
   const boost=(flank?1.3:1)*(onHill(u)?1.2:1)*(u.stamina<20?0.7:1)
     *(u.morale<40?0.8:1)*(t.cohesive?0.86:1)
-  const amount=Math.max(1,Math.round(u.power*boost))
+  const amount=Math.max(1,Math.round(u.power*boost)-t.armor)
   t.hp=Math.max(0,t.hp-amount)
   t.flash=0.18
   u.hits++

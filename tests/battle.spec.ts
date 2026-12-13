@@ -26,6 +26,7 @@ test('lead Rowan in a live encounter and keep the result across reload without d
   const touch=info.project.name==='tablet'
   const press=input(page,touch)
   await press('New Game')
+  await press('Begin journey')
   await expect(page.locator('.place')).toHaveCount(10)
   if(touch) await press('Battles')
   else await page.keyboard.press('b')

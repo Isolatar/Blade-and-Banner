@@ -21,8 +21,9 @@ test('v3 battle history, escort, prisoners, wounds and experience survive migrat
   const old=structuredClone(fixture.state)
   old.roster[0].wounded=true
   const s=migrate(old)!
-  const {realm,version,...rest}=s
-  assert.equal(version,4)
+  const {hero,realm,version,...rest}=s
+  assert.equal(version,5)
+  assert.equal(hero.name,'Rowan')
   assert.deepEqual({...rest,version:3},old)
   assert.deepEqual(realm,migrate(old)!.realm)
   assert.ok(!('realm' in old))
@@ -176,7 +177,7 @@ test('roadside exchanges require contact, stock, space and funds, with no duplic
   s.inventory.supplies=7
   for(let i=0;i<5;i++) assert.ok(exchange(s,1))
   assert.equal(exchange(s,1),false)
-  assert.equal(s.gold,90)
+  assert.equal(s.gold,94)
   assert.equal(s.inventory.supplies,12)
   const c=meet(3)
   c.gold=11

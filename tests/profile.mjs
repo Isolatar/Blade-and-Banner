@@ -49,6 +49,7 @@ for(const browserType of [chromium,webkit]) {
     const page=await browser.newPage({viewport:{width:1024,height:768},hasTouch:true,isMobile:true,deviceScaleFactor:2})
     await page.goto('http://127.0.0.1:4173/Blade-and-Banner/')
     await page.tap('#new')
+    await page.tap('#creation .primary')
     await page.waitForSelector('.place')
     await page.tap('[data-speed="4"]')
     await page.tap('[aria-label="Bluehaven"]')
@@ -56,17 +57,19 @@ for(const browserType of [chromium,webkit]) {
     const campaign=await page.evaluate(async()=>{
       const ctx=document.querySelector('#terrain canvas').getContext('2d')
       const draw=ctx.drawImage.bind(ctx)
+      let paints=0
+      ctx.drawImage=(...args)=>{paints++;draw(...args)}
+      // Count actual course updates, including frames retaining the terrain.
       const samples=[]
-      ctx.drawImage=(...args)=>{
-        if(!(args[0] instanceof HTMLCanvasElement)) samples.push(performance.now())
-        draw(...args)
-      }
+      const observer=new MutationObserver(()=>samples.push(performance.now()))
+      observer.observe(document.querySelector('#trail'),{attributeFilter:['style']})
       await new Promise(done=>setTimeout(done,4000))
-      return samples.slice(1).map((t,i)=>t-samples[i])
+      observer.disconnect()
+      return {paints,frames:samples.slice(1).map((t,i)=>t-samples[i])}
     })
-    if(!campaign.length) throw Error('No campaign frames')
-    console.log(browserType.name(),campaign.length,'campaign draw intervals, median / 95th percentile (ms)',
-      percentile(campaign,.5),percentile(campaign,.95))
+    if(!campaign.frames.length) throw Error('No campaign frames')
+    console.log(browserType.name(),campaign.paints,'terrain paints,',campaign.frames.length,'course update intervals, median / 95th percentile (ms)',
+      percentile(campaign.frames,.5),percentile(campaign.frames,.95))
     await page.goto('about:blank')
     await page.goto('http://127.0.0.1:4173/Blade-and-Banner/')
     await page.evaluate(()=>localStorage.clear())

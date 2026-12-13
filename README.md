@@ -1,17 +1,24 @@
 # Blade & Banner
 
-A single-player medieval sandbox for iPad landscape and desktop. Version 0.4.0 takes place in the Vale of Arven. Follow travelling caravans, recruit a company, carry letters between rival crowns and lead your people in real-time encounters.
+A single-player medieval sandbox for iPad landscape and desktop. In version 0.5.0, choose a name and origin in the Vale of Arven. Follow caravans, earn the trust of towns, recruit companions and lead your company in real-time encounters.
 
 **Play on GitHub Pages** [isolatar.github.io/Blade-and-Banner/](https://isolatar.github.io/Blade-and-Banner/). The site follows approved changes on main. A pull request preview can be ahead of the live version. See [Actions](https://github.com/Isolatar/Blade-and-Banner/actions/workflows/pages.yml) for current status.
 
 ## First journey
 
-Open the game in Safari in landscape. Choose **New Game**. Tap **Amberholt**, west of your red shield, then **Travel here**. Select **4×** to speed up the journey. On arrival choose **Recruit & manage party**, hire one Vale Guard for 12 gold and return to Amberholt. Take a letter to Bluehaven and leave. Tap the blue town east of the river or find it in the folded map directory. Travel there and deliver your letter for 34 gold if your guard stayed for the trip. Travelling alone earns 30 gold.
+Open the game in Safari in landscape. Choose **New Game**, keep Rowan the Adventurer for this example and tap **Begin journey**. Tap **Amberholt**, west of your red shield, then **Travel here**. Select **4×** to speed up the journey. On arrival choose **Recruit & manage party**, hire one Vale Guard for 12 gold and return to Amberholt. Take a letter to Bluehaven and leave. Tap the blue town east of the river or find it in the folded map directory. Travel there and deliver your letter for 34 gold if your guard stayed for the trip. Travelling alone earns 30 gold.
 
 - Tap land to travel. Tap the route at lower left to stop. Drag to pan and pinch to zoom. The compass finds your party.
-- Tap Rowan for statistics. The top counters show health, gold and individual food portions. Buy food at any settlement. Travel slows at zero supplies.
+- Tap your name to see your character. A plus sign means you can spend a point or choose a perk. The top counters show health, gold and individual food portions. Buy food at any settlement. Travel slows at zero supplies.
 - Pause or adjust speed below the map. Opening a panel pauses time. Desktop controls include the mouse wheel, arrows or WASD for panning, C to center, + and − to zoom, Space to pause, 1/2/4 for speed and Esc for menus. Tab and Enter activate buttons.
 - The upper-right menu saves and loads campaigns. Continue chooses the newest valid record. A new game replaces the autosave. Keep a manual slot for campaigns you want to revisit. Saves are local to this site, device and browser. Private browsing or clearing site data can erase progress.
+
+## Make the hero your own
+
+1. Pick a name and choose Adventurer to spend two points yourself. Gate warden starts with more power, Hill guide travels faster and Guild scribe earns more from letters. Tap your name or press **H** to review the effects.
+2. Visit Amberholt. **Visit outfitter** lets you buy and wear a padded coat for 24 gold. **Bonds** lets you recruit Linn Farrow there for another 24. She costs three gold and one food each midnight. Tap **Return to map**.
+3. Choose **Battles → Sunmead Road → Auto-resolve** or lead the battle yourself. A first visit earns two Wayfinding XP. A victory adds four Valor XP. Together these reach level two. Tap your name to spend a point, then choose **Skills** and learn either Iron will or Captain. Perks and attribute points are permanent.
+4. Open **Equipment** to change outfits, footwear and charms. Buy at any settlement and switch owned items anywhere on the campaign map. Open **Bonds** to find other companions, check your renown, review trust earned on deliveries and see better offers from repeat roadside dealings. Dismissed, fallen or deserted companions cannot be rehired.
 
 ## Meet a travelling party
 
@@ -25,12 +32,12 @@ Terrain changes travel time. Between Amberholt and Bluehaven, Willow Ford is the
 
 ## Your first battle
 
-Choose **Battles** on the map, then **Sunmead Road → Lead battle**. This is a one-on-one encounter if Rowan travels alone. You can also choose **Auto-resolve** to let the computer command everyone. Crown Hill has eight opponents and carries a serious risk of permanent losses.
+Choose **Battles** on the map, then **Sunmead Road → Lead battle**. This is a one-on-one encounter if you travel alone. You can also choose **Auto-resolve** to let the computer command everyone. Crown Hill has eight opponents and carries a serious risk of permanent losses.
 
-1. You start paused. Rowan wears a gold crown. Your company wears red and the Blue Mantles wear blue. Tap **Engage** to select the nearest rival or tap a specific rival. Tap **Fight**. Rowan pursues the target and fights automatically in range. Tap open ground to move freely.
+1. You start paused. Your hero wears a gold crown. Your company wears red and the Blue Mantles wear blue. Tap **Engage** to select the nearest rival or tap a specific rival. Tap **Fight**. Your hero pursues the target and fights automatically in range. Tap open ground to move freely.
 2. With recruits, choose All or a troop group. Tap **Formation** to cycle line, wedge and spread. **Move** uses your next field tap. Other orders are Follow, Hold, Charge and Flank. Change orders while paused or during play.
 3. Check the health and stamina bars. The rise increases power and the marsh slows movement. Pause to plan or confirm **Retreat** to leave. After two minutes an unfinished encounter ends in retreat.
-4. Check the report for injuries, casualties and rewards. Hand prisoners over in a settlement for eight gold each. Rest eight hours to heal injured recruits and restore up to 20 health to Rowan. Open **Party** to promote soldiers at four XP. A Warden gains 25 maximum health and a Vanguard gains five power.
+4. Check the report for injuries, casualties and rewards. Hand prisoners over in a settlement for a base eight gold each. Eight hours of rest heals injured recruits and restores 20 hero health before bonuses, up to 100. Open **Party** to promote soldiers at four XP. A Warden gains 25 maximum health and a Vanguard gains five power.
 
 The three Blue Mantle contracts refresh at midnight independently of roaming bandits. Campaign time stops during fights. Reloading in the middle of a battle returns to the pre-battle autosave if browser storage is available. After a result, the game autosaves the updated campaign. Viewing the report again never repeats the payout.
 
@@ -38,14 +45,14 @@ Keyboard controls include **B** to open Battles, **WASD** or arrows for movement
 
 ## Your company
 
-Tap the **people icon** near the upper right. The number includes Rowan. On a keyboard use P for Party and I for Inventory.
+Tap the **people icon** near the upper right. The number includes your hero. On a keyboard use P for Party and I for Inventory.
 
 - **Party** lists each recruit, where they joined, their role, daily wage and carrying capacity. Dismissal is permanent and reduces carrying space. Your newest recruit leaves first if a shortage drops morale to 25 or lower.
 - **Inventory** shows food, honey cakes and pack weight. In settlements, buy food individually or in packs of five. Sharing a cake restores up to ten morale. Overloading halves speed. Discarding always asks for confirmation.
 - **Recruit** appears in settlements. Compare the available pool, how many you can hire, the price and the escort bonus. Hiring before accepting a letter earns extra gold if that recruit stays until delivery.
 - **Midnight** consumes one food per person and charges all wages. Watch for a red warning. Tap it to review the company. Either shortfall costs 25 morale. A well-supplied day restores five morale. Check Party for the latest midnight report.
 
-Saves from v0.1.0 through v0.3.0 load automatically. Your company keeps its people, resources, route, letters and battle records. A fresh population starts at the saved time. Old manual slots keep their original data until you save over them. New saves require v0.4.0 or later. The private preview and GitHub Pages store progress separately.
+Saves from v0.1.0 through v0.4.0 load automatically. You keep your company, supplies, route, letters and battle records. A v0.4.0 campaign also keeps its travellers and chronicle. Earlier worlds gain a population at their saved time. Rowan starts as an Adventurer with two points to spend. Hero XP begins when you resume. Old manual slots keep their original data until you save over them. New saves require v0.5.0 or later. The private preview and GitHub Pages store progress separately.
 
 ## Publishing from an iPad
 
