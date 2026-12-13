@@ -71,7 +71,7 @@ test('round trip, corrupt records, version mismatch and denied storage', () => {
   write('Slot 2',s)
   data.set('blade-banner:Slot 2','{bad')
   assert.equal(latest()?.slot,'Slot 1')
-  assert.equal(valid({...s, version:5} as any),false)
+  assert.equal(valid({...s, version:6} as any),false)
   assert.equal(valid({...s, destination:{x:0,y:0,settlement:'Bluehaven'}}),false)
   Object.defineProperty(globalThis,'localStorage',{get(){throw new Error()}})
   assert.equal(write('Slot 1',s),false)

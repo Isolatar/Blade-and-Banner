@@ -1,8 +1,8 @@
 import { icon } from './art.ts'
 import { fields } from './battle.ts'
-import { affordable, partyLimit, size, troops, wages } from './company.ts'
+import { partyLimit, size, troops, wages } from './company.ts'
 import { parties, nearby, nearest, sight, visible, type Event } from './realm.ts'
-import { bounty, clock, day, exchange, price, pursue, type Campaign } from './simulation.ts'
+import { bounty, canBuyRoadFood, roadsidePrice, clock, day, exchange, pursue, type Campaign } from './simulation.ts'
 import { terrain } from './terrain.ts'
 import { distance, places, realms } from './world.ts'
 import './realm.css'
@@ -25,7 +25,7 @@ function date(minutes:number) {
   const hour=Math.floor(minutes/60)%24, minute=Math.floor(minutes%60)
   return 'Day '+(1+Math.floor(minutes/1440))+' · '+String(hour).padStart(2,'0')+':'+String(minute).padStart(2,'0')
 }
-function describe(e:Event) {
+function describe(e:Event,hero:string) {
   const name=parties[e.actor].name
   const other=e.other===null?'':parties[e.other].name
   const lines={
@@ -33,9 +33,9 @@ function describe(e:Event) {
     patrol:name+' completed a patrol',
     raid:name+' scattered '+other,
     routed:name+' drove off '+other,
-    Victory:'Rowan defeated '+name,
-    Retreat:'Rowan withdrew from '+name,
-    Defeat:name+' defeated Rowan',
+    Victory:hero+' defeated '+name,
+    Retreat:hero+' withdrew from '+name,
+    Defeat:name+' defeated '+hero,
     hire:'A guard joined from '+name,
     trade:'Bought provisions from '+name,
     bounty:'Turned over prisoners to '+name,
@@ -51,7 +51,7 @@ function objective(s:Campaign,id:number) {
 }
 export function roads(s:Campaign,ui:Controls) {
   const ground=terrain(s.position)
-  const reports=s.realm.events.slice().reverse().map(describe)
+  const reports=s.realm.events.slice().reverse().map(e=>describe(e,s.hero.name))
   const contacts:string[]=[], memory:string[]=[]
   for(const [id,a] of s.realm.actors.entries()) {
     const p=parties[id]
@@ -82,18 +82,22 @@ export function contact(s:Campaign,id:number,ui:Controls,note='') {
   const a=s.realm.actors[id], p=parties[id]
   const site=places[p.home]
   const force=fields[p.tier]
+  const rate=bounty(s,id),price=roadsidePrice(s,id)
   const close=nearby(s,id)
   const details={
     Bandits:`${force.enemies.length} rival${force.enemies.length===1?'':'s'} · ${force.gold} gold on victory. Losses are permanent.`,
     Caravan:`Carries ${a.stock} spare food. The caravan replenishes at its next stop.`,
-    Lord:`Sworn to ${realms[site.realm].name}. Accepts prisoners for ${bounty} gold each. You hold ${s.prisoners}.`,
+    Lord:`Sworn to ${realms[site.realm].name}. Accepts prisoners for ${rate} gold each. You hold ${s.prisoners}.`,
     Mercenaries:a.stock?`One Vale Guard from ${site.name} seeks service. Adds ${troops.guard.wage} gold and one food per day.`:'No volunteers until the next stop.',
   }
   const where=close?'Within reach':Math.ceil(distance(s.position,a))+' away'
   ui.panel(p.name,`${badge(id)}<p><strong>${objective(s,id)}</strong><br>${details[p.kind]}</p>
     ${note?'<div class="company-note">'+note+'</div>':''}`,p.kind+' · '+where)
+  if(p.kind!=='Bandits') document.querySelector('#panel')!.insertAdjacentHTML('beforeend',
+    '<small>Goodwill '+(s.hero.relations[id]??0)+' · Better terms at 2 and 4</small>')
   const deal=(message:string)=>{
-    if(exchange(s,id)) {ui.changed();contact(s,id,ui,message)}
+    const first=!s.hero.relations[id]
+    if(exchange(s,id)) {ui.changed();contact(s,id,ui,message+(first?' · +1 Commerce XP':''))}
   }
   if(!close) {
     ui.action('Intercept party',()=>{if(pursue(s,id)) ui.follow()},'primary')
@@ -102,15 +106,15 @@ export function contact(s:Campaign,id:number,ui:Controls,note='') {
     const peace=a.truce>s.minutes
     ui.action(peace?'Truce until '+date(a.truce):'Challenge bandits',()=>ui.fight(id),'primary',peace)
   } else if(p.kind==='Caravan') {
-    const canBuy=affordable(s,'supplies')>0 && a.stock>0
+    const canBuy=canBuyRoadFood(s,id) && a.stock>0
     ui.action(!a.stock?'Sold out':canBuy?'Buy 1 supply · '+price+' gold':'Need space and '+price+' gold',
       ()=>deal(s.inventory.supplies+1+' food · '+(s.gold-price)+' gold left'),'primary',!canBuy)
   } else if(p.kind==='Mercenaries') {
-    const full=size(s)>=partyLimit, cost=troops.guard.price
+    const full=size(s)>=partyLimit, cost=price
     ui.action(full?'Party full':!a.stock?'No recruits':'Hire Vale Guard · '+cost+' gold',
       ()=>deal('Guard hired · Wages now '+(wages(s)+troops.guard.wage)+' gold per day'),'primary',full || !a.stock || s.gold<cost)
   } else {
-    ui.action('Hand over prisoners · +'+s.prisoners*bounty+' gold',()=>deal('Prisoners delivered · '+(s.gold+s.prisoners*bounty)+' gold'),'primary',!s.prisoners)
+    ui.action('Hand over prisoners · +'+s.prisoners*rate+' gold',()=>deal('Prisoners delivered · '+(s.gold+s.prisoners*rate)+' gold'),'primary',!s.prisoners)
   }
   ui.action('View world',()=>roads(s,ui))
   ui.action('Return to map',ui.close)

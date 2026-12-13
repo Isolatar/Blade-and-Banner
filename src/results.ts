@@ -1,10 +1,11 @@
+import { victory } from './hero.ts'
 import { canFight, conclude, parties, partyId } from './realm.ts'
 import { fields, type Battle, type Result } from './battle.ts'
 import type { Campaign } from './simulation.ts'
 import { type Speciality } from './company.ts'
 
 export type Report={
-  party?:number; serial:number; field:number; outcome:Result; automated:boolean; gold:number; food:number
+  heroXP?:number; party?:number; serial:number; field:number; outcome:Result; automated:boolean; gold:number; food:number
   prisoners:number; fallen:number[]; wounded:number[]; experience:number; health:number
 }
 export type Service={
@@ -49,6 +50,10 @@ export function settle(s:Campaign,b:Battle):Report|undefined {
   }
   s.roster=s.roster.filter(m=>!r.fallen.includes(m.id))
   s.morale=s.roster.length?Math.min(100,Math.max(0,s.morale+(win?5:b.outcome==='Defeat'?-10:0))):75
+  if(win) {
+    victory(s,b.units.map(u=>u.id))
+    r.heroXP=4
+  }
   s.battles=b.serial
   if(b.party===undefined) s.fought.push(b.field)
   else {
@@ -72,6 +77,7 @@ export function validService(s:Service) {
   const r=s.lastBattle
   if(!s.battles) return r===null && !s.fought.length && !s.prisoners
   return !!r && r.serial===s.battles && field(r.field) && typeof r.automated==='boolean'
+    && (r.heroXP===undefined || (r.heroXP===4 && r.outcome==='Victory'))
     && (r.party===undefined || (partyId(r.party) && parties[r.party].kind==='Bandits' && parties[r.party].tier===r.field))
     && ['Victory','Defeat','Retreat'].includes(r.outcome) && ids(r.wounded) && ids(r.fallen)
     && [r.gold,r.food,r.prisoners,r.experience,r.health].every(count) && r.health<=100

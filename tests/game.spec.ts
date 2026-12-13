@@ -19,6 +19,7 @@ test('cross the Vale, earn gold, reload a manual slot and continue',async({page}
   const select = controls(page,info.project.name==='tablet')
   await expect(page.locator('#continue')).toBeDisabled()
   await select('New Game')
+  await select('Begin journey')
   await expect(page.locator('.place')).toHaveCount(10)
   await select('4×')
   await select('Amberholt')
@@ -49,6 +50,7 @@ test('cross the Vale, earn gold, reload a manual slot and continue',async({page}
   await select('Main Menu')
   await select('New Game')
   await select('Start new game')
+  await select('Begin journey')
   await expect(page.locator('#resources')).toContainText('120')
   await expect(page.locator('#route')).toContainText('The Wilds')
 })
@@ -57,6 +59,7 @@ test('movement, pause, pan and zoom',async({page},info)=>{
   const touch = info.project.name==='tablet'
   const select = controls(page,touch)
   await select('New Game')
+  await select('Begin journey')
   await expect(page.locator('.place')).toHaveCount(10)
   await select('Pause time')
   const time = await page.locator('#date').textContent()
@@ -93,6 +96,7 @@ test('movement, pause, pan and zoom',async({page},info)=>{
 test('landscape sizes keep controls on screen without overlap', async({page},info)=>{
   const select = controls(page,info.project.name==='tablet')
   await select('New Game')
+  await select('Begin journey')
   await expect(page.locator('.place')).toHaveCount(10)
   for (const [width,height] of [[1180,820],[1024,690],[1366,1024],[820,620],[768,1024],[1024,768]]) {
     await page.setViewportSize({width,height})
@@ -127,6 +131,7 @@ test('landscape sizes keep controls on screen without overlap', async({page},inf
 test('two-finger pinch zooms without setting a travel order',async({page},info)=>{
   test.skip(info.project.name!=='desktop','Multi-touch injection uses Chromium CDP')
   await page.locator('#new').click()
+  await page.locator('#creation .primary').click()
   await expect(page.locator('.place')).toHaveCount(10)
   const devtools = await page.context().newCDPSession(page)
   await devtools.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2})

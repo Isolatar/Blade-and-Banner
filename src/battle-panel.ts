@@ -18,10 +18,11 @@ function title(b:{field:number;party?:number}) {
 }
 const names={all:'All',guard:'Infantry',ranger:'Archers',rider:'Riders'}
 
-export function battleReport(r:Report,ui:Controls) {
+export function battleReport(r:Report,ui:Controls,name:string) {
   const losses=(ids:number[])=>ids.length?ids.map(id=>'#'+id).join(', '):'None'
   ui.panel(r.outcome,`<dl>
-    <dt>Rowan’s health</dt><dd>${r.health} / 100</dd>
+    <dt>${name}’s health</dt><dd>${r.health} / 100</dd>
+    ${r.heroXP?'<dt>Hero progress</dt><dd>+4 Valor XP · +2 renown</dd>':''}
     <dt>Fallen</dt><dd>${losses(r.fallen)}</dd>
     <dt>Wounded</dt><dd>${losses(r.wounded)}</dd>
     <dt>Company experience</dt><dd>+${r.experience} XP</dd>
@@ -44,7 +45,7 @@ export function briefing(s:Campaign,ui:Controls,i:number,back:()=>void,party?:nu
   const roaming=party!==undefined
   ui.panel(title({field:i,party}),`<p>${roaming?'Bandits':'Blue Mantles'} · ${lineup}</p>
     <p>Field ${ready} against ${field.enemies.length}. Win ${field.gold} gold, ${field.supplies} food and a prisoner bounty.</p>
-    <p>Tap land to move Rowan or a rival to engage. Choose a group to give orders. Move uses your next tap. The rise boosts power and the marsh slows movement.</p>
+    <p>Tap land to move ${s.hero.name} or a rival to engage. Choose a group to give orders. Move uses your next tap. The rise boosts power and the marsh slows movement.</p>
     <p>Retreat keeps casualties. ${roaming?'Victory scatters this band for 8–12 hours. Retreat or defeat grants three hours of truce.':'Retreat spends this encounter.'} Reloading during play restores the pre-battle save.</p>`,'Battle briefing')
   ui.action('Lead battle',()=>{
     ui.enter()
@@ -61,7 +62,7 @@ export function encounters(s:Campaign,ui:Controls) {
   const ready=1+s.roster.filter(m=>!m.wounded).length
   const back=()=>encounters(s,ui)
   ui.panel('Battles',`<div class="landscape"></div>
-    <p>${ready} ready · Rowan ${s.health} HP · ${s.prisoners} prisoners</p>
+    <p>${ready} ready · ${s.hero.name} ${s.health} HP · ${s.prisoners} prisoners</p>
     <p>Challenge the Blue Mantles. Each encounter is available once a day. Losses are permanent.</p>`,'Free company contracts')
   fields.forEach((field,i)=>{
     const used=s.fought.includes(i)
@@ -69,7 +70,7 @@ export function encounters(s:Campaign,ui:Controls) {
       briefing(s,ui,i,back)
     },'',used)
   })
-  if(s.lastBattle) ui.action('Last battle report',()=>battleReport(s.lastBattle!,ui))
+  if(s.lastBattle) ui.action('Last battle report',()=>battleReport(s.lastBattle!,ui,s.hero.name))
 }
 
 function live(b:Battle,finish:(b:Battle)=>void) {
@@ -82,7 +83,7 @@ function live(b:Battle,finish:(b:Battle)=>void) {
     <button id="halt" class="primary">Fight</button>
     <button id="withdraw">Retreat</button>
     </div>
-    <div class="ground"><canvas aria-label="Tap to move Rowan or select a rival"></canvas></div>
+    <div class="ground"><canvas aria-label="Tap to move your hero or select a rival"></canvas></div>
     <div class="orders">
       <div class="battle-hint" role="status"></div>
       <div class="squad"></div>
@@ -134,7 +135,7 @@ function live(b:Battle,finish:(b:Battle)=>void) {
   }))
   let previous=''
   function updateControls():void {
-    const health='Rowan '+b.hero.hp+' HP · '+Math.round(b.hero.stamina)+'% stamina'
+    const health=b.hero.name+' '+b.hero.hp+' HP · '+Math.round(b.hero.stamina)+'% stamina'
     if (find('field-health').textContent!==health) find('field-health').textContent=health
     const stamp=[group,selecting,paused,b.target,b.ticks===0,Math.floor(b.ticks/30),
       ...b.units.map(u=>u.hp ? u.order+u.formation : '-')].join('|')
@@ -172,9 +173,9 @@ function live(b:Battle,finish:(b:Battle)=>void) {
     find('halt').textContent=paused?(b.ticks?'Resume':'Fight'):'Pause'
     find('halt').classList.toggle('primary',paused)
     const status=selecting?'Tap the field to position '+names[group].toLowerCase():
-      !b.hero.hp?'Rowan is down · Direct your surviving troops':
-      paused?'Set orders, then tap '+find('halt').textContent+' · Tap ground to move Rowan':
-      solo?'Tap a rival to engage · Tap ground to move Rowan':'Tap ground for Rowan · Choose Move to position troops'
+      !b.hero.hp?b.hero.name+' is down · Direct your surviving troops':
+      paused?'Set orders, then tap '+find('halt').textContent+' · Tap ground to move your hero':
+      solo?'Tap a rival to engage · Tap ground to move your hero':'Tap ground for your hero · Choose Move to position troops'
     hint.textContent=status
     const company=soldiers.length+Number(!!b.hero.hp)
     const enemy=b.units.filter(u=>u.side==='rival' && u.hp>0).length

@@ -17,6 +17,7 @@ test('fog, a moving target, a live roadside battle and the saved chronicle',asyn
   const tablet=info.project.name==='tablet'
   const click=press(page,tablet)
   await click('New Game')
+  await click('Begin journey')
   await expect(page.locator('.place')).toHaveCount(10)
   await click('Pause time')
   await expect(page.getByRole('button',{name:/Moor Crows/})).toHaveCount(0)
@@ -63,6 +64,7 @@ test('compact tablet world ledger, caravan stock and terrain estimate',async({pa
   const click=press(page,info.project.name==='tablet')
   await page.setViewportSize({width:820,height:620})
   await click('New Game')
+  await click('Begin journey')
   await expect(page.locator('.place')).toHaveCount(10)
   await click('World')
   await expect(page.locator('dialog')).not.toContainText('Moor Crows')
@@ -97,7 +99,7 @@ test('load the last published battle save and preserve the original manual slot'
   await click('Last battle report')
   await expect(page.locator('dialog')).toContainText('Sunmead Road')
   const s=await autosave(page)
-  expect(s.version).toBe(4)
+  expect(s.version).toBe(5)
   expect(s.realm.actors).toHaveLength(12)
   expect(s.roster).toEqual(legacy.state.roster)
   expect(s.lastBattle).toEqual(legacy.state.lastBattle)
@@ -111,6 +113,7 @@ test('a roaming victory remains playable when the browser cannot save',async({pa
     Storage.prototype.setItem=()=>{throw new DOMException('Storage unavailable','QuotaExceededError')}
   })
   await click('New Game')
+  await click('Begin journey')
   await expect(page.locator('.place')).toHaveCount(10)
   await click('World')
   await click(/^Ash Fox/)

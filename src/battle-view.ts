@@ -77,6 +77,7 @@ export function painter(canvas:HTMLCanvasElement) {
       ctx.fillRect(-h/4,-h/2,h/2,h/2)
     }
     ctx.restore()
+    if(u.name && !hero) label(u.name,x(u),y(u)-h*0.81,13)
     const left=x(u)-20*scale,top=y(u)+21*scale
     ctx.fillStyle='#1d1712'
     ctx.fillRect(left-1,top-1,40*scale+2,8*scale+2)

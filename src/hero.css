@@ -1,0 +1,82 @@
+#hero { max-width:30vw; position:relative }
+#hero span { min-width:0 }
+#hero b,#hero small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#hero.ready:after {
+  content:'+'; position:absolute; right:-6px; top:-5px; border:1px solid #ffdd94;
+  background:#822819; color:#fff0c8; border-radius:50%; width:20px; height:20px; text-align:center;
+  font:bold 18px/20px Georgia;
+}
+dialog.creation,dialog.hero-book {
+  width:min(730px,95%); background:radial-gradient(ellipse at 50% 0,#493926,#25261f 48%,#141713);
+}
+.creation #panel,.hero-book #panel { padding:22px 26px }
+.creation #panel h2,.hero-book #panel h2 { margin:3px 0 10px; overflow-wrap:anywhere }
+.creation #panel>small,.hero-book #panel>small { text-transform:uppercase; letter-spacing:.14em; font-size:12px }
+#creation label { font-size:16px; color:var(--gold); margin-right:14px }
+#creation input {
+  user-select:text; -webkit-user-select:text; border:1px solid var(--line); border-radius:3px;
+  width:min(60%,335px); height:48px; background:#17160fba; color:#fff1ce; font:bold 20px Georgia;
+  padding:8px 14px; margin:5px 0 18px;
+}
+#creation input:focus { outline:2px solid var(--gold); outline-offset:2px }
+.origin-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+#creation .origin-grid button,.hero-summary,.hero-row { display:flex; gap:14px; align-items:center; text-align:left }
+#creation .origin-grid button {
+  margin:0; font-size:18px; min-height:96px;
+  background:linear-gradient(105deg,#1d211cd9,#231d14b3),url('/vale.webp') center/cover;
+}
+#creation .origin-grid button[aria-pressed=true] {
+  border-color:#ffdb86; box-shadow:inset 0 0 0 3px #2d1b12,inset 0 0 0 4px #dcac5f;
+  background:linear-gradient(105deg,#772118f5,#55170db0),url('/vale.webp') center/cover;
+}
+#story { color:#ffe6b9; font-style:italic; margin:18px 0 7px }
+.arms {
+  width:56px; height:65px; display:grid; place-items:center; position:relative; flex:none;
+  background:linear-gradient(130deg,#9e6628,#fff0b7,#b88036 78%);
+  clip-path:polygon(50% 0%,98% 13%,96% 55%,86% 75%,50% 100%,14% 75%,4% 55%,2% 13%);
+}
+.arms:before {
+  content:''; position:absolute; inset:3px; clip-path:inherit;
+  background:linear-gradient(120deg,#fff5c429,transparent 50%,#0c0c0c50 50%),var(--tint,#8d271d)
+}
+.arms.watch { --tint:#204764 }
+.arms.guide { --tint:#315235 }
+.arms.clerk { --tint:#61334c }
+.arms .icon { width:30px; height:30px; position:relative; stroke:#ffe4a1 }
+.hero-summary { padding:7px 16px; border-block:1px solid #97774888; background:#17140e70 }
+.hero-summary .arms { width:42px; height:48px }
+.hero-summary .arms .icon { width:22px }
+.hero-summary>div { flex:1 }
+.hero-summary>b { color:var(--gold) }
+.hero-progress { height:4px; max-width:330px; margin:5px 0 2px; background:#463923 }
+.hero-progress i { display:block; height:100%; background:linear-gradient(90deg,#a0532a,#ffd583) }
+.hero-book #panel .company-tabs button,.hero-book #panel .hero-row button {
+  padding:8px 12px; width:auto; margin:0; min-height:46px
+}
+.hero-row { padding:10px 14px; margin:7px 0; border:1px solid #aa8a554f; background:#0d110f4a; border-radius:4px }
+.hero-book .company-tabs { margin:12px auto }
+.hero-book .company-note:empty { margin:0 }
+.hero-book .ledger-note { margin:12px 0 }
+.hero-book .ledger { padding:8px 0 }
+.gear-icon { width:42px; height:42px; display:grid; place-items:center; background:#4e3721; border:1px solid #a58959; border-radius:4px }
+.perk-options { display:flex; gap:5px; width:56%; text-align:center; color:#f4ddaa; font:16px Georgia }
+.perk-options button { flex:1; background:linear-gradient(#694922,#4b2f1b) }
+.perk-options button:disabled { opacity:.8; background:#211f16 }
+.portrait { flex:none; width:60px; height:60px; background:url('/company.webp') 33.333% 0 / 400% 200% }
+.portrait.ranger { background-position:66.667% 0 }
+.portrait.rider { background-position:100% 0 }
+@media(max-height:720px) {
+  .creation #panel,.hero-book #panel { padding:14px 19px }
+  .hero-row { padding:7px 12px }
+  #creation .origin-grid button { min-height:82px }
+  .hero-book #panel h2,.creation #panel h2 { font-size:25px }
+}
+@media(max-width:680px) {
+  #hero span { display:none }
+  .origin-grid { grid-template-columns:1fr }
+  .hero-book #panel,.creation #panel { padding:20px 10px }
+  .hero-row { flex-wrap:wrap; gap:8px }
+  .perk-options { width:100% }
+  .hero-book .company-tabs { flex-wrap:wrap }
+  .hero-book #panel .company-tabs button { padding:6px; font-size:13px }
+}

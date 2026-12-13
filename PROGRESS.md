@@ -1,25 +1,26 @@
-# Progress · 0.4.0 · 13 December 2026
+# Progress · 0.5.0 · 13 December 2026
 
 ## Release status
 
-- Milestone 3 merged in [PR #3](https://github.com/Isolatar/Blade-and-Banner/pull/3) at 2ed774c. The [main workflow](https://github.com/Isolatar/Blade-and-Banner/actions/runs/49091874939) succeeded. A clean touch-enabled WebKit session loaded [GitHub Pages](https://isolatar.github.io/Blade-and-Banner/) at v0.3.0. Rowan won a live Sunmead Road battle and returned to the map with 64 health, 134 gold and eight food.
-- Milestone 4 is on codex/living-vale for review. After merge, verify the new main workflow and public v0.4.0 title. Intercept Ash Fox, win a roadside encounter and check the chronicle after a reload. Never use a player's own save for testing.
+- Milestone 4 merged in [PR #4](https://github.com/Isolatar/Blade-and-Banner/pull/4) at 9547010. The [main workflow](https://github.com/Isolatar/Blade-and-Banner/actions/runs/49095114221) passed verification and deployment. A clean touch WebKit session on [GitHub Pages](https://isolatar.github.io/Blade-and-Banner/) showed v0.4.0. Rowan intercepted Ash Fox, won automatically and received 14 gold, one food and one prisoner. The chronicle entry persisted after reload.
+- Milestone 5 is on codex/hero-progression for approval. The public version changes only after merge and successful Pages deployment. Verify that workflow and the public title, then try the named hero, companion, outfitter and reload journey from README.md in a clean browser.
 
-## On the milestone 4 branch
+## Playable on the milestone 5 branch
 
-Twelve parties travel, patrol, hunt, clash, regroup and resupply while Rowan moves, waits or rests. The world pauses in menus and battles. Travel costs, the day and night sight circle and last sightings are described in GAME_DESIGN.md. Tap a seal or open World. Follow a party until contact, trade, hire, hand in prisoners or challenge bandits in real time or automatically. The existing courier routes and independent daily contracts remain available.
+Create a named Adventurer, Gate warden, Hill guide or Guild scribe. Tap the hero or press H to open Character, Skills, Equipment and Bonds. First visits, battles, letter deliveries and new roadside dealings earn XP. Spend points and choose perks. Compare six items and equip one in each of three slots. Hero effects influence travel, rest, letters, bounties, direct battles and automatic outcomes.
 
-Version 4 stores world state and the latest 40 local events. Older campaigns get a new population at their saved time. Roster, route, courier eligibility, battle progress and manual saves are retained. Older game versions cannot load v4 data. Saves stay local to one origin and browser. Reloading during battle still uses the pre-battle snapshot when available.
+Linn Farrow, Tor Alder and Sella Vale join through Bonds. Their roster entries participate in wages, injuries, promotions, loss and escort rules. Earn renown to attract recruits, build bonds on full courier trips or shared wins, and gain trust at destinations or goodwill with travelling parties. The twelve-party living world, fog, local reports and independent contracts remain active.
+
+V5 reads v1–4 saves. Rowan begins with two unspent points and no retroactive rewards. Keep the old population, pursuit, chronicle, party, letter cutoff, resources, field locks and report when present. Manual slots stay intact until explicitly overwritten. Older builds cannot open v5. Progress is local to one browser and origin, so a private preview has separate saves. Reload during combat resumes the pre-battle snapshot when storage permits.
 
 ## Verification
 
-A clean install, strict production build and 31 simulation and save tests passed. The updated idle test checks positions, completed trips and recovery times because a lord completed five patrols and returned to the same coordinates at the daily sample. Over 365 days with seed 71 all parties completed at least 145 trips. The final campaign took 5,415 bytes of JSON. Replayed an active pursuit across a save, verified fog at dusk and checked that contract and roaming rewards do not duplicate.
-
-Browser coverage includes legacy journeys, pinch in Chromium, tablet layout changes, active pursuit, live and automatic roadside battles, denied storage, caravan supply, terrain estimates and the chronicle across reload. A pursuit check now waits for the visible contact dialog before reading the autosave. The performance check found slow WebKit rendering during travel. The map now retains unchanged terrain and caches fog. See ARCHITECTURE.md for the measured intervals and reproduction.
+- Clean dependency install, 40 Node simulation and save tests, strict TypeScript and production build. Coverage includes a 365-day idle campaign, v4 pursuit replay, XP and perk limits, invalid gear, companion eligibility and departure, relationship pricing and damage reductions in both battle modes.
+- Browser suite against the built Pages path covers desktop Chromium, touch WebKit, older journeys, custom creation, a companion, a purchase, a win, levelling, reload, a legacy pursuit and denied storage. Pinch injection is Chromium-only. Consult the PR verification job for the release result.
+- Updated the camera, route and sight display to retain terrain while the party moves across the center of the screen. In the four-second 4× sample neither browser repainted terrain after initial positioning. Median movement update intervals were 33.3 ms in Chromium and 59 ms in WebKit. See ARCHITECTURE.md for measurement changes, long frames and limitations.
 
 ## Limits and next steps
 
-- Straight paths cross simplified terrain districts. Nearby seals can overlap other markers. The World list always offers visible parties. Sighting locations are approximate. No forced fights or offline progress.
-- The AI uses a lightweight strength contest. Rowan uses the existing meadow with up to nine company members and eight rivals. Caravan deliveries restore travelling stock. Production, pricing and political changes belong to later milestones.
-- WebKit emulation does not establish physical iPad performance. Pinch injection runs only in Chromium. A physical iPad was unavailable.
-- After release verification, start milestone 5 from ROADMAP.md. Establish hero identity and origins, attributes, skills, perks, equipment, companions and reputation. Preserve older campaigns as Rowan, separate permanent effects from transient battle state and verify measurable outcomes, invalid equipment and relationships after reload.
+- WebKit still has long frames and misses a steady 30 fps in the cloud. A physical iPad was unavailable. Keep current limits of 12 parties and 17 battle units pending hardware tests.
+- Routes still cross simplified terrain in straight lines. Use World when seals overlap. Fights remain optional. No offline progress. Personal equipment has fixed prices and no resale. Companions can be lost permanently. Relationships cover companions, individual travelling groups and delivery destinations. Political standing comes later.
+- After release verification, start milestone 6 from ROADMAP.md. Link settlement production, demand, workshops, taxes, stock, trade goods, equipment and caravan transfers. Carry forward discounts and custody of goods. Test conservation, shortages, disruption, profitable routes, v5 migration and performance.

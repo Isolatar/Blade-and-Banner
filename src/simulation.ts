@@ -1,13 +1,15 @@
 import { distance, onMap, place, places, type Point } from './world.ts'
 
+import { newcomer, delivered, discover, here, validHero, roadBonus, feeBonus, favor, healing, deal, type Hero } from './hero.ts'
 import { populate, worldMinute, validRealm, parties, visible, nearby, record, type Realm } from './realm.ts'
 import { traverse } from './terrain.ts'
 import { service, validService, type Service } from './results.ts'
-import { novice, affordable, available, company, escortPay, items, midnight, overloaded, troops, partyLimit, size,
+import { novice, affordable, available, company, escortPay, items, midnight, overloaded, troops, weight, capacity, partyLimit, size,
   validCompany, type Company, type Item, type Role } from './company.ts'
 
 export type Campaign = Company & Service & {
-  version: 4
+  version: 5
+  hero:Hero
   realm: Realm
   position: Point
   destination: (Point & { settlement?: string; party?: number }) | null
@@ -20,10 +22,10 @@ export type Campaign = Company & Service & {
   escortCutoff: number
 }
 
-export function start(seed=1729): Campaign {
+export function start(seed=1729,hero=newcomer()): Campaign {
   const position={ x: 650, y: 504 }
   return {
-    version: 4, ...company(7), ...service(), position, realm:populate(position,480,seed), destination: null,
+    version: 5, hero, ...company(7), ...service(), position, realm:populate(position,480,seed), destination: null,
     minutes: 480, speed: 1, gold: 120, health: 100,
     deliveries: 0, letter: null, escortCutoff: 0,
   }
@@ -32,8 +34,8 @@ export const day = (s: Campaign) => 1 + Math.floor(s.minutes / 1440)
 export const hour = (s: Campaign) => Math.floor(s.minutes / 60) % 24
 export const clock = (s: Campaign) => [hour(s), Math.floor(s.minutes % 60)]
   .map(n => String(n).padStart(2, '0')).join(':')
-export const local = (s: Campaign) => places.find(p => distance(s.position, p) < 1)
-export const pace = (s: Campaign) => (s.inventory.supplies ? 1.5 : 0.75) * (overloaded(s) ? 0.5 : 1)
+export const local = here
+export const pace = (s: Campaign) => (s.inventory.supplies ? 1.5 : 0.75) * (overloaded(s) ? 0.5 : 1) * (1+roadBonus(s)/100)
 
 export function travel(s: Campaign, target: Point, settlement?: string) {
   if (!onMap(target)) return
@@ -80,7 +82,7 @@ function elapse(s:Campaign,minutes:number,resting=false) {
         return nearby(s,target)?target:-1
       }
     }
-    if(arrival) return arrival
+    if(arrival) {discover(s.hero,arrival);return arrival}
   }
 }
 export function advance(s:Campaign,seconds:number) {
@@ -89,7 +91,10 @@ export function advance(s:Campaign,seconds:number) {
 export const price = items.supplies.price
 export const reward = 30
 
-export const deliveryPay = (s:Campaign) => reward+escortPay(s,s.letter ? s.escortCutoff : s.nextId)
+export function deliveryPay(s:Campaign) {
+  const destination=s.letter??offer(s)?.name??''
+  return reward+escortPay(s,s.letter?s.escortCutoff:s.nextId)+feeBonus(s,destination)
+}
 
 export function buy(s:Campaign, item:Item='supplies', count=1) {
   if (!local(s) || !Number.isSafeInteger(count) || count<1 || count>affordable(s,item)) return false
@@ -114,7 +119,7 @@ export function rest(s: Campaign) {
   if(s.destination?.party!==undefined) s.destination=null
   elapse(s,480,true)
   for (const m of s.roster) m.wounded=false
-  s.health = Math.min(100, s.health + 20)
+  s.health = Math.min(100, s.health + healing(s))
 }
 export function offer(s: Campaign) {
   const here = local(s)
@@ -127,6 +132,7 @@ export function courier(s: Campaign) {
   if (!here) return
   if (s.letter === here.name) {
     s.gold += deliveryPay(s)
+    delivered(s,here.name)
     s.deliveries++
     s.letter = null
     s.escortCutoff = 0
@@ -136,14 +142,17 @@ export function courier(s: Campaign) {
   }
 }
 
-export const bounty=8
+export const bounty=(s:Campaign,id?:number)=>8+(s.hero.perks.includes('keeper')?4:0)+(id===undefined?0:favor(s.hero,id))
+export const roadsidePrice=(s:Campaign,id:number)=>
+  (parties[id].kind==='Caravan'?price:troops.guard.price)-favor(s.hero,id)
+export const canBuyRoadFood=(s:Campaign,id:number)=>s.gold>=roadsidePrice(s,id) && weight(s)+items.supplies.weight<=capacity(s)
 export function transfer(s:Campaign) {
   if(!local(s)||!s.prisoners) return false
   redeem(s)
   return true
 }
-function redeem(s:Campaign) {
-  s.gold+=s.prisoners*bounty
+function redeem(s:Campaign,id?:number) {
+  s.gold+=s.prisoners*bounty(s,id)
   s.prisoners=0
 }
 
@@ -151,24 +160,25 @@ export function exchange(s:Campaign,id:number) {
   if(!nearby(s,id)) return false
   const a=s.realm.actors[id], p=parties[id]
   if(p.kind==='Lord' && s.prisoners) {
-    redeem(s)
+    redeem(s,id)
     record(s,'bounty',id)
-  } else if(p.kind==='Caravan' && a.stock && affordable(s,'supplies')) {
-    s.gold-=price
+  } else if(p.kind==='Caravan' && a.stock && canBuyRoadFood(s,id)) {
+    s.gold-=roadsidePrice(s,id)
     s.inventory.supplies++
     a.stock--
     record(s,'trade',id)
-  } else if(p.kind==='Mercenaries' && a.stock && s.gold>=troops.guard.price && size(s)<partyLimit) {
-    s.gold-=troops.guard.price
+  } else if(p.kind==='Mercenaries' && a.stock && s.gold>=roadsidePrice(s,id) && size(s)<partyLimit) {
+    s.gold-=roadsidePrice(s,id)
     s.roster.push({...novice(),id:s.nextId++,role:'guard',origin:places[p.home].name,joined:day(s)})
     a.stock--
     record(s,'hire',id)
   } else return false
+  deal(s.hero,id)
   return true
 }
 
 export function valid(s: Campaign): boolean {
-  if (!s || s.version !== 4 || !onMap(s.position) || !validRealm(s)) return false
+  if (!s || s.version !== 5 || !onMap(s.position) || !validRealm(s)) return false
   const goal = s.destination
   if (goal !== null) {
     if (!onMap(goal)) return false
@@ -182,6 +192,6 @@ export function valid(s: Campaign): boolean {
   return Number.isFinite(s.minutes) && s.minutes >= 0 && s.minutes < 1e10
     && [s.gold, s.health, s.deliveries].every(n => Number.isSafeInteger(n) && n >= 0)
     && s.health <= 100 && [1, 2, 4].includes(s.speed)
-    && (s.letter === null || !!place(s.letter)) && validCompany(s, day(s)) && validService(s)
+    && (s.letter === null || !!place(s.letter)) && validCompany(s, day(s)) && validService(s) && validHero(s)
     && Number.isSafeInteger(s.escortCutoff) && s.escortCutoff>=0 && s.escortCutoff<=s.nextId
 }

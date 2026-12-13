@@ -1,5 +1,6 @@
 import { valid, type Campaign } from './simulation.ts'
 
+import { newcomer } from './hero.ts'
 import { populate } from './realm.ts'
 import { onMap } from './world.ts'
 import { service } from './results.ts'
@@ -15,10 +16,12 @@ export function migrate(raw:unknown): Campaign | undefined {
   } else if (raw.version===2 && 'roster' in raw && Array.isArray(raw.roster)) {
     prior={...raw, version:3, ...service(), roster:raw.roster.map(m=>({...m,...novice()}))}
   }
-  let candidate=prior as Campaign
-  if((prior as {version:number}).version===3 && onMap(candidate.position)) {
-    candidate={...candidate,version:4,realm:populate(candidate.position,candidate.minutes)}
+  const source=prior as Omit<Campaign,'version'|'hero'> & {version:number}
+  if(source.version===3 && onMap(source.position)) {
+    prior={...source,version:4,realm:populate(source.position,source.minutes)}
   }
+  const candidate=((prior as {version:number}).version===4
+    ? {...(prior as object),version:5,hero:newcomer()} : prior) as Campaign
   return valid(candidate) ? candidate : undefined
 }
 

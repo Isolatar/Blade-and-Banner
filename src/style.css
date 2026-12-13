@@ -87,12 +87,27 @@ nav .primary:after { right:7%; left:auto }
 #title>small { position:absolute; bottom:calc(var(--bottom) + 16px); right:calc(var(--edge) + 20px); text-shadow:0 1px 4px #000; letter-spacing:.06em; font-size:13px }
 #campaign { background:#382f20 }
 #map { touch-action:none; cursor:crosshair }
-#map:after { content:""; position:absolute; inset:0; box-shadow:inset 0 0 90px 10px #35170480; pointer-events:none }
+#sight,#trail { position:absolute; left:0; top:0; pointer-events:none }
+#sight,#trail,#party,.traveller { will-change:transform }
+/* An illuminated area with a feathered edge. The gold ring is at radius 200px. */
+#sight {
+  width:480px; height:480px;
+  background:radial-gradient(circle closest-side,#ffe8a333 68%,#ffe8a30e 81%,#45342152 82.6%,
+    #ffe092d9 83.33%,#18273677 84%,transparent 100%);
+}
+#trail {
+  margin-top:-4px; height:8px; transform-origin:0 50%;
+  background:radial-gradient(circle,#ffdc80 2px,#452719 3px,transparent 4px) left center/13px 8px;
+}
+#trail:after {
+  content:""; position:absolute; top:-8px; right:-12px; width:20px; height:20px; border-radius:50%;
+  border:2px solid #ffdc80; box-shadow:0 0 0 2px #762222;
+}
 #terrain,#markers,#party,.realm { pointer-events:none }
 #terrain { transition:filter .9s }
 .night #terrain { filter:brightness(.64) saturate(.69) hue-rotate(28deg) }
 #markers,#party { z-index:1 }
-#party,.place,.realm { position:absolute; left:0; top:0; will-change:transform }
+#party,.place,.realm { position:absolute; left:0; top:0 }
 .realm { font-weight:700; color:#321c0bd6; text-shadow:0 0 4px #ffe6ab,0 1px 0 #ffeaac; text-transform:uppercase; font-size:clamp(17px,1.9vw,33px); letter-spacing:.34em }
 .place {
   pointer-events:auto; border:none; background:none; box-shadow:none; padding:0;
@@ -100,6 +115,7 @@ nav .primary:after { right:7%; left:auto }
   min-width:52px; width:max-content; touch-action:none; overflow:visible;
 }
 .building { height:clamp(54px,5.7vw,94px); filter:drop-shadow(0 2px 2px #23150e88) }
+.place .building { filter:none }
 .place.Village .building { height:clamp(63px,6.3vw,96px); margin-top:-32px; clip-path: inset(49% 15% 0) }
 .place b {
   position:relative; background:linear-gradient(#ffffff14,#0003),var(--realm);

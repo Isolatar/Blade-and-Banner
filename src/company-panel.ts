@@ -1,3 +1,4 @@
+import { companion, friends } from './hero.ts'
 import { promote, upgradeXP } from './results.ts'
 import { icon } from './art.ts'
 import { affordable, available, capacity, discard, dismiss, foodDays, forecast, goods, items,
@@ -14,7 +15,8 @@ export function warning(s:Campaign) {
   if (bill.paid<bill.owed) reasons.push((bill.owed-bill.paid)+' gold')
   if (bill.eaten<bill.required) reasons.push((bill.required-bill.eaten)+' food')
   if (!reasons.length) return ''
-  const result=bill.deserter ? troops[bill.deserter].name+' will desert'
+  const friend=bill.deserter && companion(s,s.roster.at(-1)!.id)
+  const result=bill.deserter ? (friend?friends[friend].name:troops[bill.deserter].name)+' will desert'
     : bill.moraleChange<0 ? bill.moraleChange+' morale' : 'Travel slows without food'
   return 'Midnight shortfall · '+reasons.join(' and ')+' · '+result
 }
@@ -52,7 +54,7 @@ export function showCompany(s:Campaign, tab:Tab, ui:Options, message='') {
   const alert=warning(s)
   const warnings=[alert,overloaded(s)?'Overloaded · Half speed until you reduce weight':''].filter(Boolean)
   const subtitle=`Day ${day(s)} · ${p?.name ?? 'On the road'}`
-  ui.panel('Rowan’s Company',`
+  ui.panel(s.hero.name+'’s Company',`
     ${summary(s)}
     <div class="company-tabs"></div>
     <div class="forecast">${s.inventory.supplies} food in stock · ${foodDays(s)} full days · Upkeep at midnight</div>
@@ -91,7 +93,7 @@ export function showCompany(s:Campaign, tab:Tab, ui:Options, message='') {
     list.insertAdjacentHTML('beforeend','<div class="ledger-note">'+text+'</div>')
   }
   function confirm(title:string, text:string, label:string, fn:()=>void) {
-    ui.panel(title,'<p>'+text+'</p>','Rowan’s Company')
+    ui.panel(title,'<p>'+text+'</p>',s.hero.name+'’s Company')
     button(panel,label,fn,'primary')
     button(panel,'Cancel',()=>open(tab))
   }
@@ -103,13 +105,15 @@ export function showCompany(s:Campaign, tab:Tab, ui:Options, message='') {
   if (tab==='Party') {
     if (s.report) note(report(s))
     if (!s.roster.length) {
-      note('Rowan travels alone. Visit a settlement to hire guards, rangers or riders. Each escort earns extra gold for a full courier trip.')
+      note(s.hero.name+' travels alone. Visit a settlement to hire guards, rangers or riders. Each escort earns extra gold for a full courier trip.')
     }
     for (const m of s.roster) {
       const t=troops[m.role]
-      const div=row(`${badge(m.role)}<div class="entry"><b>${t.name} #${m.id} · ${t.role}</b>
+      const friend=companion(s,m.id)
+      const tip=t.tip+(friend==='sella'?5:0)
+      const div=row(`${badge(m.role)}<div class="entry"><b>${friend?friends[friend].name:t.name} #${m.id} · ${t.role}</b>
         <small>${m.origin} · Joined day ${m.joined}</small>
-        <small>${t.wage} gold/day · Carries ${t.carry} kg · +${t.tip} gold/trip</small>
+        <small>${t.wage} gold/day · Carries ${t.carry} kg · +${tip} gold/trip</small>
         <small>${m.xp} XP · ${m.wounded?'Wounded · Rest to heal':'Ready'}${m.speciality?' · '+m.speciality:''}</small></div>`)
       if(m.xp>=upgradeXP && !m.speciality) {
         button(div,'Promote',()=>{
@@ -122,13 +126,14 @@ export function showCompany(s:Campaign, tab:Tab, ui:Options, message='') {
       button(div,'Dismiss',()=>{
         const excess=weight(s)>capacity(s)-t.carry
         const losesBonus=s.letter && m.id<s.escortCutoff
-        confirm('Dismiss '+t.name+'?',`This releases #${m.id} without a refund. You lose ${t.carry} kg of capacity.`+
+        confirm('Dismiss '+(friend?friends[friend].name:t.name)+'?',`This releases #${m.id} without a refund. You lose ${t.carry} kg of capacity.`+
+          (friend?' '+friends[friend].name+' will not rejoin you.':'')+
           (excess?' You will be overloaded and travel at half speed.':'')+
-          (losesBonus?' You will lose '+t.tip+' gold on the current delivery.':''),'Confirm dismissal',
+          (losesBonus?' You will lose '+tip+' gold on the current delivery.':''),'Confirm dismissal',
           ()=>change(dismiss(s,m.id),t.name+' dismissed.'))
       },'',false,'Dismiss '+t.name+' '+m.id)
     }
-    note('Rowan counts as one traveller. Food and pay each cost 25 morale if short. A fully supplied day restores 5. At 25 or below after a shortage, the newest recruit leaves.')
+    note(s.hero.name+' counts as one traveller. Food and pay each cost 25 morale if short. A fully supplied day restores 5. At 25 or below after a shortage, the newest recruit leaves.')
   }
 
   if (tab==='Recruit' && p) {
