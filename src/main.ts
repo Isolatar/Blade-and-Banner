@@ -2,8 +2,11 @@ import '@fontsource/cinzel/latin-600.css'
 import '@fontsource/cinzel/latin-700.css'
 import './style.css'
 import { icon, building } from './art.ts'
-import { places, place, realms, type Place, type Point, onMap, distance } from './world.ts'
-import { battleReport, encounters } from './battle-panel.ts'
+import { places, place, realms, type Place, type Point, onMap } from './world.ts'
+import { parties } from './realm.ts'
+import { contact, roads } from './realm-panel.ts'
+import { terrain, traverse } from './terrain.ts'
+import { battleReport, encounters, briefing } from './battle-panel.ts'
 import { settle } from './results.ts'
 import type { Battle } from './battle.ts'
 import { transfer, bounty, deliveryPay, pace, advance, buy, clock, courier, day, hour, local, offer, price, rest, reward, start, travel, type Campaign } from './simulation.ts'
@@ -38,7 +41,7 @@ function notify(text: string) {
 
 function close() { dialog.close() }
 function panel(heading: string, body='', kicker='The Vale of Arven') {
-  dialog.classList.remove('company')
+  dialog.classList.remove('company','world')
   el('panel').innerHTML = `<button class="close" aria-label="Close">×</button>
     <small>${kicker}</small><h2>${heading}</h2>${body}`
   ;(dialog.querySelector('.close') as HTMLButtonElement).onclick = close
@@ -100,7 +103,7 @@ function begin(s: Campaign) {
   else {
     notify('Unfolding the map…')
     import('./map.ts').then(({mount})=>{
-      atlas = mount(state,{ready,tick,move,inspect,error})
+      atlas = mount(state,{ready,tick,move,inspect,error,contact:visitParty})
     }).catch(error)
   }
 }
@@ -135,6 +138,8 @@ function guide() {
   <p><strong>Provisions.</strong> Each traveller eats one food at midnight. Without food you travel at half speed. Rest for eight hours or buy supplies in any settlement.</p>
   <p><strong>Company.</strong> Tap the people icon to inspect your party or inventory. In a settlement you can hire escorts and buy goods. Every escort who stays from letter pickup to delivery earns a bonus.</p>
   <p><strong>Upkeep.</strong> Pay wages and feed your recruits at midnight. A shortfall costs 25 morale per resource. At 25 or below after a shortfall, your newest recruit deserts. Share a honey cake to raise morale.</p>
+  <p><strong>World.</strong> Tap a traveller or open World (R) to read local news. Intercept a moving party to trade, hire, turn in prisoners or challenge bandits. The bright circle shows sight range. Distant parties disappear until you find them again.</p>
+  <p><strong>Terrain.</strong> Peaks, woods, hills and river crossings slow everyone. Cross between the towns at Willow Ford for a faster trip.</p>
   <p><strong>Battles.</strong> Select Battles or press B. Lead a fight or auto-resolve. Tap ground to move Rowan and a rival to pursue. Engage selects the nearest rival. In battle use WASD, E to engage, Space to pause or Esc to retreat.</p>
   <p><strong>Orders.</strong> Select all or one group. Cycle formation to regroup. Move then tap to position them, Hold to stand, Follow to escort, Charge to advance or Flank to approach from the side. Nearby allies take less damage. Green bars show stamina. A battle lasting two minutes ends in retreat.</p>
   <p><strong>Recovery.</strong> Rest eight hours at a settlement to heal wounded recruits and restore 20 health. Fallen soldiers are gone. Redeem prisoners at settlements. Open Party to promote veterans at 4 XP.</p>
@@ -160,7 +165,20 @@ function company(tab:Tab='Party') {
     back:()=>here ? inspect(here) : close()
   })
 }
-function battles() {
+const roadControls={
+  panel,action,close,
+  changed:()=>{refresh();autosave()},
+  follow:()=>{
+    close()
+    atlas!.center()
+    refresh()
+    autosave()
+    if(paused) notify('Intercept set. Press play to travel.')
+  },
+  fight:(id:number)=>battles(id),
+}
+function visitParty(id:number) {contact(state,id,roadControls)}
+function battles(id?:number) {
   if(!running || fighting || !atlas) return
   const controls={
     action, panel, close,
@@ -185,7 +203,8 @@ function battles() {
       if(!saved) el('panel').insertAdjacentHTML('beforeend','<p>Autosave unavailable. Keep the game open.</p>')
     }
   }
-  encounters(state,controls)
+  if(id===undefined) encounters(state,controls)
+  else briefing(state,controls,parties[id].tier,()=>visitParty(id),id)
 }
 function stats() {
   panel('Rowan',`<p>Level 1 · Unaligned adventurer</p>
@@ -218,7 +237,11 @@ function inspect(p: Place) {
   panel(p.name,building(p)+'<p>'+p.lore+'</p>',p.type+' · Kingdom of '+realms[p.realm].name)
   if (!here) {
     const from = state.position
-    const minutes = Math.ceil(distance(from,p)/pace(state))
+    const cost=traverse(from,p).cost
+    const minutes = Math.ceil(cost/pace(state))
+    const ground=terrain(p)
+    el('panel').insertAdjacentHTML('beforeend',`<small>${ground.name} · ${Math.round(ground.factor*100)}% speed here<br>
+      ${Math.floor(minutes/60)} h ${minutes%60} min at current supplies, including terrain</small>`)
     action(`Travel here · ~${Math.max(1,Math.ceil(minutes/60))} h`,()=>{
       close()
       move(p,p.name)
@@ -263,7 +286,8 @@ function refresh() {
   const display = clock(s)+(paused?' · Paused':'')
   const time = el('date').querySelector('small')
   if (time && time.textContent!==display) time.textContent=display
-  const key = [day(s),hour(s),s.health,s.gold,size(s),s.morale,s.inventory.honey,s.inventory.supplies,s.letter,s.speed,paused,goal?.settlement,!!goal,here?.name].join()
+  const ground=terrain(s.position)
+  const key = [day(s),ground.name,goal?.party,hour(s),s.health,s.gold,size(s),s.morale,s.inventory.honey,s.inventory.supplies,s.letter,s.speed,paused,goal?.settlement,!!goal,here?.name].join()
   if (lastHUD===key) return
   lastHUD = key
   el('company').innerHTML = icon('company')+'<b>'+size(s)+'</b>'
@@ -276,8 +300,8 @@ function refresh() {
   el('pause').innerHTML = icon(paused?'play':'pause')
   el('pause').setAttribute('aria-label',paused?'Resume time':'Pause time')
   speeds.forEach(b=>b.setAttribute('aria-pressed',String(!paused && Number(b.dataset.speed)===s.speed)))
-  const label = goal ? goal.settlement || 'Travelling' : here?.name || (s.letter?'To '+s.letter:'The Wilds')
-  const note = goal ? 'Tap to stop' : here ? 'Visit settlement' : s.letter?'View letter':'View settlements'
+  const label = goal?.party!==undefined ? parties[goal.party].name : goal ? goal.settlement || 'Travelling' : here?.name || (s.letter?'To '+s.letter:'The Wilds')
+  const note = goal ? Math.round(ground.factor*pace(s)/1.5*100)+'% pace · Tap to stop' : here ? 'Visit settlement' : s.letter?'View letter':'View settlements'
   el('route').innerHTML = icon(s.letter?'mail':'banner')+`<span>${label}<small>${s.inventory.supplies?note:'No food · Slow travel'}</small></span>`
 }
 
@@ -286,9 +310,11 @@ function tick(dt: number) {
   const before=day(state)
   const arrival = advance(state,dt)
   refresh()
-  if (arrival) inspect(place(arrival)!)
-  if (day(state)!==before && !arrival) notify(report(state))
-  if (arrival || day(state)!==before || performance.now()-lastSave>10000) autosave()
+  if (typeof arrival==='string') inspect(place(arrival)!)
+  else if(arrival===-1) notify('Lost sight of the party. Intercept ended.')
+  else if(arrival!==undefined) visitParty(arrival)
+  else if (day(state)!==before) notify(report(state))
+  if (arrival!==undefined || day(state)!==before || performance.now()-lastSave>10000) autosave()
 }
 function speed(n?: number) {
   if (n===1 || n===2 || n===4) {
@@ -298,9 +324,10 @@ function speed(n?: number) {
   refresh()
 }
 
+const newCampaign=()=>begin(start(crypto.getRandomValues(new Uint32Array(1))[0]))
 button('new').onclick = () => latest()
-  ? confirmAction('New campaign?','Starting again replaces the autosave. Manual slots are kept.','Start new game',()=>begin(start()))
-  : begin(start())
+  ? confirmAction('New campaign?','Starting again replaces the autosave. Manual slots are kept.','Start new game',newCampaign)
+  : newCampaign()
 button('continue').onclick = () => {
   const save = latest()
   if (save) begin(save.state)
@@ -314,7 +341,9 @@ button('center').innerHTML = icon('compass')
 button('menu').onclick = menu
 button('atlas').onclick = directory
 button('battles').innerHTML=icon('guard')+'Battles'
-button('battles').onclick=battles
+button('battles').onclick=()=>battles()
+button('world').innerHTML=icon('eye')+'World<b aria-hidden="true"></b>'
+button('world').onclick=()=>roads(state,roadControls)
 button('hero').onclick = stats
 button('company').onclick = ()=>company()
 button('warning').onclick = ()=>company(overloaded(state)?'Inventory':'Party')
@@ -341,6 +370,7 @@ window.addEventListener('keydown',e=>{
   }
   if (key==='escape') { e.preventDefault(); menu() }
   if (['1','2','4'].includes(key)) speed(Number(key))
+  if (key==='r') roads(state,roadControls)
   if (key==='b') battles()
   if (key==='p') company()
   if (key==='i') company('Inventory')

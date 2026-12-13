@@ -1,13 +1,16 @@
 import { distance, onMap, place, places, type Point } from './world.ts'
 
+import { populate, worldMinute, validRealm, parties, visible, nearby, record, type Realm } from './realm.ts'
+import { traverse } from './terrain.ts'
 import { service, validService, type Service } from './results.ts'
-import { novice, affordable, available, company, escortPay, items, midnight, overloaded, troops,
+import { novice, affordable, available, company, escortPay, items, midnight, overloaded, troops, partyLimit, size,
   validCompany, type Company, type Item, type Role } from './company.ts'
 
 export type Campaign = Company & Service & {
-  version: 3
+  version: 4
+  realm: Realm
   position: Point
-  destination: (Point & { settlement?: string }) | null
+  destination: (Point & { settlement?: string; party?: number }) | null
   minutes: number
   speed: 1 | 2 | 4
   gold: number
@@ -17,9 +20,10 @@ export type Campaign = Company & Service & {
   escortCutoff: number
 }
 
-export function start(): Campaign {
+export function start(seed=1729): Campaign {
+  const position={ x: 650, y: 504 }
   return {
-    version: 3, ...company(7), ...service(), position: { x: 650, y: 504 }, destination: null,
+    version: 4, ...company(7), ...service(), position, realm:populate(position,480,seed), destination: null,
     minutes: 480, speed: 1, gold: 120, health: 100,
     deliveries: 0, letter: null, escortCutoff: 0,
   }
@@ -33,40 +37,54 @@ export const pace = (s: Campaign) => (s.inventory.supplies ? 1.5 : 0.75) * (over
 
 export function travel(s: Campaign, target: Point, settlement?: string) {
   if (!onMap(target)) return
-  s.destination = { x: target.x, y: target.y, settlement }
+  s.destination = { x: target.x, y: target.y }
+  if(settlement) s.destination.settlement=settlement
 }
 
-function elapse(s: Campaign, minutes: number) {
-  const before = day(s)
-  s.minutes += minutes
-  if (before<day(s)) s.fought=[]
-  for (let d=before+1; d<=day(s); d++) midnight(s,d)
+export function pursue(s:Campaign,id:number) {
+  if(!visible(s,id) || nearby(s,id)) return false
+  const {x,y}=s.realm.actors[id]
+  s.destination={x,y,party:id}
+  return true
 }
 
-// Split at midnight so food and speed changes apply at the same instant at any frame rate.
-export function advance(s: Campaign, seconds: number) {
-  let remaining = seconds * 12 * s.speed
-  while (remaining > 0) {
-    let dt = Math.min(remaining, 1440 - s.minutes % 1440)
-    const goal = s.destination
-    if (goal) {
-      const length = distance(s.position, goal)
-      const step = pace(s) * dt
-      if (length <= step) {
-        s.position = { x: goal.x, y: goal.y }
-        s.destination = null
-        if (goal.settlement) {
-          elapse(s, length / pace(s))
-          return goal.settlement
-        }
-      } else {
-        s.position.x += (goal.x - s.position.x) * step / length
-        s.position.y += (goal.y - s.position.y) * step / length
+// Use the same time boundaries during travel, idling and rest. A named arrival or
+// the end of a pursuit hands control back to the player before any further ticks.
+function elapse(s:Campaign,minutes:number,resting=false) {
+  const until=s.minutes+minutes
+  while(s.minutes<until) {
+    const next=Math.floor(s.minutes)+1
+    let end=until+1e-9>=next?next:until
+    const goal=resting?null:s.destination
+    const target=goal?.party
+    let arrival:string|undefined
+    if(goal) {
+      const speed=pace(s)
+      const step=traverse(s.position,goal,(end-s.minutes)*speed)
+      s.position={x:step.x,y:step.y}
+      if(step.arrived && target===undefined) {
+        s.destination=null
+        arrival=goal.settlement
+        if(arrival) end=Math.min(end,s.minutes+step.cost/speed)
       }
     }
-    elapse(s, dt)
-    remaining -= dt
+    s.minutes=end
+    if(end===next) {
+      if(end%1440===0) {
+        s.fought=[]
+        midnight(s,day(s))
+      }
+      worldMinute(s)
+      if(target!==undefined && !pursue(s,target)) {
+        s.destination=null
+        return nearby(s,target)?target:-1
+      }
+    }
+    if(arrival) return arrival
   }
+}
+export function advance(s:Campaign,seconds:number) {
+  if(seconds>0 && Number.isFinite(seconds)) return elapse(s,seconds*12*s.speed)
 }
 export const price = items.supplies.price
 export const reward = 30
@@ -93,7 +111,8 @@ export function hire(s:Campaign, role:Role, count=1) {
 
 export function rest(s: Campaign) {
   if (!local(s)) return
-  elapse(s, 480)
+  if(s.destination?.party!==undefined) s.destination=null
+  elapse(s,480,true)
   for (const m of s.roster) m.wounded=false
   s.health = Math.min(100, s.health + 20)
 }
@@ -120,16 +139,41 @@ export function courier(s: Campaign) {
 export const bounty=8
 export function transfer(s:Campaign) {
   if(!local(s)||!s.prisoners) return false
+  redeem(s)
+  return true
+}
+function redeem(s:Campaign) {
   s.gold+=s.prisoners*bounty
   s.prisoners=0
+}
+
+export function exchange(s:Campaign,id:number) {
+  if(!nearby(s,id)) return false
+  const a=s.realm.actors[id], p=parties[id]
+  if(p.kind==='Lord' && s.prisoners) {
+    redeem(s)
+    record(s,'bounty',id)
+  } else if(p.kind==='Caravan' && a.stock && affordable(s,'supplies')) {
+    s.gold-=price
+    s.inventory.supplies++
+    a.stock--
+    record(s,'trade',id)
+  } else if(p.kind==='Mercenaries' && a.stock && s.gold>=troops.guard.price && size(s)<partyLimit) {
+    s.gold-=troops.guard.price
+    s.roster.push({...novice(),id:s.nextId++,role:'guard',origin:places[p.home].name,joined:day(s)})
+    a.stock--
+    record(s,'hire',id)
+  } else return false
   return true
 }
 
 export function valid(s: Campaign): boolean {
-  if (!s || s.version !== 3 || !onMap(s.position)) return false
+  if (!s || s.version !== 4 || !onMap(s.position) || !validRealm(s)) return false
   const goal = s.destination
   if (goal !== null) {
     if (!onMap(goal)) return false
+    if(goal.party!==undefined && (goal.settlement!==undefined || !visible(s,goal.party)
+      || distance(s.realm.actors[goal.party],goal)!==0)) return false
     if (goal.settlement !== undefined) {
       const p = place(goal.settlement)
       if (!p || distance(p, goal) !== 0) return false

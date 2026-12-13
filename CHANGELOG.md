@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 · 2026-12-13 · Roads in motion
+
+- Added twelve independent parties, seeded travel, patrols, caravan routes, raids, pursuit and regrouping. Added terrain costs, named districts and travel estimates.
+- Added a day and night sight radius, interactive map seals, dated sightings and a chronicle of local events. Open World or press R.
+- Added opt-in interception, caravan provisions, roadside hiring and prisoner bounties. Fight roaming bandits in real time or automatically. A win scatters the band. A defeat or retreat creates a truce.
+- Cached the fog texture and retained the campaign canvas when the terrain, sight circle and route are unchanged.
+- Added v4 saves, migration from the previous three releases and a v3 battle fixture. Covered deterministic replay, road encounters, a full idle year and tablet journeys. Extended the performance profile.
+- Confirmed the public v0.3.0 deployment and live battle rewards. The v0.4.0 branch awaits review.
+
 ## 0.3.0 · 2026-12-12 · Battlefield command
 
 - Added three optional Blue Mantle encounters, a painted meadow and original character sprites. Lead Rowan in real time or resolve automatically.

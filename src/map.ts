@@ -1,4 +1,6 @@
 import Phaser from 'phaser'
+import { badge } from './realm-panel.ts'
+import { parties, sight, visible } from './realm.ts'
 import { building } from './art.ts'
 import { distance, width, height, places, realms, type Place, type Point } from './world.ts'
 import { hour, type Campaign } from './simulation.ts'
@@ -7,6 +9,7 @@ type Hooks = {
   tick: (seconds: number) => void
   move: (p: Point) => void
   inspect: (p: Place) => void
+  contact:(id:number)=>void
   ready: () => void
   error: () => void
 }
@@ -27,6 +30,8 @@ export class Atlas extends Phaser.Scene {
   private follow = false
   private tracked = {x:0,y:0}
   private hooks: Hooks
+  private mist!:Phaser.Textures.CanvasTexture
+  private travellers:HTMLButtonElement[]=[]
   private party = element('party')
   private markers: { el: HTMLElement; point: Point }[] = []
   private state: Campaign
@@ -35,6 +40,9 @@ export class Atlas extends Phaser.Scene {
   private dragged = false
   private down = {x:0,y:0}
   private shade = -1
+  private lastMove=''
+  private lastMist=''
+  private lastTrail=''
 
   constructor(s: Campaign, hooks: Hooks) {
     super('atlas')
@@ -49,6 +57,8 @@ export class Atlas extends Phaser.Scene {
   create() {
     if (!this.textures.exists('vale')) return this.hooks.error()
     this.land = this.add.image(0,0,'vale').setOrigin(0)
+    this.mist=this.textures.createCanvas('sight',1,1)!
+    this.add.image(0,0,'sight').setOrigin(0)
     this.trail = this.add.graphics()
     const layer = element('markers')
     for (const [i, realm] of Object.values(realms).entries()) {
@@ -57,6 +67,26 @@ export class Atlas extends Phaser.Scene {
       el.textContent = realm.name
       layer.append(el)
       this.markers.push({el,point:{x:i ? 1110 : 424,y: 155}})
+    }
+    for(const [name,x,y] of [
+      ['Willow Ford',740,535],['Crown Peaks',747,127],['Sable Pines',934,764],
+      ['Thornwood',173,199],['Bellfield Hills',1360,617],['Orchard Downs',297,685],
+    ] as const) {
+      const el=document.createElement('div')
+      el.className='geography'
+      el.textContent=name
+      layer.append(el)
+      this.markers.push({el,point:{x,y}})
+    }
+    for(const [id,p] of parties.entries()) {
+      const el=document.createElement('button')
+      el.hidden=true
+      el.className='traveller'
+      el.setAttribute('aria-label',p.kind+' · '+p.name)
+      el.innerHTML=badge(id)+'<b>'+p.name+'</b>'
+      el.onclick=e=>{if(!this.dragged || !e.detail) this.hooks.contact(id)}
+      element('travellers').append(el)
+      this.travellers.push(el)
     }
     for (const p of places) {
       const el = document.createElement('button')
@@ -158,6 +188,29 @@ export class Atlas extends Phaser.Scene {
     },{passive:false})
   }
 
+  // Cache the soft sight boundary at logical resolution, even on high-DPI tablets.
+  // Following Rowan usually leaves the circle fixed over the scrolling terrain.
+  private shadeMap({x,y}:Point,r:number) {
+    const {width,height}=this.scale
+    const key=[x,y,r,width,height].join()
+    if(key===this.lastMist) return false
+    this.lastMist=key
+    this.mist.setSize(width,height)
+    const ctx=this.mist.context
+    const color=ctx.createRadialGradient(x,y,0,x,y,r*1.2)
+    color.addColorStop(0.76/1.2,'transparent')
+    color.addColorStop(0.92/1.2,'#17263208')
+    color.addColorStop(0.99/1.2,'#18273626')
+    color.addColorStop(1/1.2,'#f1d79865')
+    color.addColorStop(1.01/1.2,'#2930383d')
+    color.addColorStop(1,'#17222c59')
+    ctx.clearRect(0,0,width,height)
+    ctx.fillStyle=color
+    ctx.fillRect(0,0,width,height)
+    this.mist.refresh()
+    return true
+  }
+
   update(_time: number, delta: number) {
     if (!this.land || element('campaign').hidden) return
     const s = this.state
@@ -167,6 +220,7 @@ export class Atlas extends Phaser.Scene {
       this.focus = {...s.position}
       this.dirty = true
     }
+    const project=this.dirty
     if (this.dirty) {
       const z = this.zoom
       const dx = this.middle.x/z, dy = this.middle.y/z
@@ -174,7 +228,14 @@ export class Atlas extends Phaser.Scene {
       this.focus.y = clamp(this.focus.y,dy,height-dy)
       const origin = this.screen({x:0,y:0})
       this.land.setPosition(origin.x,origin.y).setScale(z)
-      for (const {el,point} of this.markers) position(el,this.screen(point))
+      for (const {el,point} of this.markers) {
+        const p=this.screen(point)
+        if(el.className==='geography') {
+          const margin=(el.textContent?.length??0)*Math.max(5,this.scale.width*0.004)
+          el.hidden=p.x<margin || p.x>this.scale.width-margin || p.y<90 || p.y>this.scale.height-90
+        }
+        position(el,p)
+      }
       this.map.classList.toggle('detail',this.ratio > 1.45)
       this.dirty = false
     }
@@ -183,7 +244,29 @@ export class Atlas extends Phaser.Scene {
       this.map.classList.toggle('night',this.shade<6 || this.shade>=19)
     }
     const from = this.screen(s.position)
-    position(this.party,from)
+    const range=sight(s.minutes)*this.zoom
+    const changed=this.shadeMap(from,range)
+    if(changed) position(this.party,from)
+    const key=[Math.floor(s.minutes),s.position.x,s.position.y,s.destination?.party,s.battles].join()
+    if(project || this.lastMove!==key) {
+      this.lastMove=key
+      let count=0
+      this.travellers.forEach((el,id)=>{
+        el.hidden=!visible(s,id)
+        if(el.hidden) return
+        count++
+        el.classList.toggle('tracked',s.destination?.party===id)
+        position(el,this.screen(s.realm.actors[id]))
+      })
+      const tally=element('world').querySelector('b')!
+      if(tally.textContent!==String(count)) tally.textContent=String(count)
+    }
+    // The opaque painting covers the canvas. Retain it when only DOM seals or
+    // clock text change, including the entire time spent in a modal.
+    const route=s.destination?[from.x,from.y,s.destination.x,s.destination.y].join():''
+    this.cameras.main.visible=project || changed || route!==this.lastTrail
+    if(!this.cameras.main.visible) return
+    this.lastTrail=route
     this.trail.clear()
     if (s.destination) {
       const to = this.screen(s.destination)
@@ -201,7 +284,7 @@ export class Atlas extends Phaser.Scene {
 export function mount(s: Campaign,hooks: Hooks) {
   const atlas = new Atlas(s,hooks)
   new Phaser.Game({
-    type: Phaser.CANVAS, parent:'terrain', backgroundColor:'#352d1f',
+    type: Phaser.CANVAS, parent:'terrain', clearBeforeRender:false, backgroundColor:'#352d1f',
     scale: { mode:Phaser.Scale.NONE, width:'100%', height:'100%' },
     input: { mouse:false,touch:false,keyboard:false },
     audio: { noAudio:true }, fps:{limit:30,smoothStep:false}, scene: atlas,

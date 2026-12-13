@@ -17,3 +17,7 @@ Keep tests/fixtures/courier-v1.json as an unmodified legacy record. Maintain the
 ## Battle regression checks
 
 Preserve the v2 company fixture alongside the v1 courier. Keep battle state separate from campaign saves. Use the same fixed-step simulation for live and automatic play, and settle results once. Test interrupted encounters, retreat near midnight, roster changes, daily field locks, report replay and return to the map. When changing scale or rendering, run the repeatable profile described in ARCHITECTURE.md. Report browser measurements separately from actual device tests.
+
+## Living world regression checks
+
+Preserve tests/fixtures/battle-v3.json, the order of places, parties and battle fields, and the meaning of their saved numeric IDs. Migrate older saves when extending the population. Keep strategic decisions on whole campaign minutes and consume the seeded random stream only in the simulation. A hidden party must never update a sighting, identify an unseen target or generate a report about an unseen clash. Keep the 365-day idle check, interrupted pursuit replay, night visibility, terrain costs, roadside transactions and both battle paths in regression coverage. Check ordinary couriers and the daily contracts independently. Repeat the campaign and battle profile before increasing population or render work.

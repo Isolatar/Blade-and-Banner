@@ -16,7 +16,7 @@ function play(b:Battle,n=3601) {
 
 test('old company migrates with all service IDs, supplies, letter, recruitment stock and escort earnings',()=>{
   const s=veterans()
-  assert.equal(s.version,3)
+  assert.equal(s.version,4)
   for(const key of ['pools','inventory','letter','escortCutoff','position','gold','speed','minutes']) {
     assert.deepEqual(s[key],fixture.state[key])
   }

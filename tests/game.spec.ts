@@ -115,7 +115,7 @@ test('landscape sizes keep controls on screen without overlap', async({page},inf
     })
     expect(contained).toBe(true)
     const collisions = await page.evaluate(()=>{
-      const nodes = Array.from(document.querySelectorAll('header > *, footer, .zoom, #route'))
+      const nodes = Array.from(document.querySelectorAll('header > *, footer, .zoom, #route, .campaign-actions'))
       const boxes = nodes.map(n=>n.getBoundingClientRect())
       return boxes.filter((a,i)=>a.left<0 || a.right>innerWidth || a.bottom>innerHeight ||
         boxes.some((b,j)=> j!==i && a.left<b.right && a.right>b.left && a.bottom>b.top && a.top<b.bottom))
