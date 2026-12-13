@@ -1,10 +1,11 @@
 import { distance, onMap, place, places, type Point } from './world.ts'
 
-import { affordable, available, company, escortPay, items, midnight, overloaded, troops,
+import { service, validService, type Service } from './results.ts'
+import { novice, affordable, available, company, escortPay, items, midnight, overloaded, troops,
   validCompany, type Company, type Item, type Role } from './company.ts'
 
-export type Campaign = Company & {
-  version: 2
+export type Campaign = Company & Service & {
+  version: 3
   position: Point
   destination: (Point & { settlement?: string }) | null
   minutes: number
@@ -18,7 +19,7 @@ export type Campaign = Company & {
 
 export function start(): Campaign {
   return {
-    version: 2, ...company(7), position: { x: 650, y: 504 }, destination: null,
+    version: 3, ...company(7), ...service(), position: { x: 650, y: 504 }, destination: null,
     minutes: 480, speed: 1, gold: 120, health: 100,
     deliveries: 0, letter: null, escortCutoff: 0,
   }
@@ -38,6 +39,7 @@ export function travel(s: Campaign, target: Point, settlement?: string) {
 function elapse(s: Campaign, minutes: number) {
   const before = day(s)
   s.minutes += minutes
+  if (before<day(s)) s.fought=[]
   for (let d=before+1; d<=day(s); d++) midnight(s,d)
 }
 
@@ -84,7 +86,7 @@ export function hire(s:Campaign, role:Role, count=1) {
   s.gold-=troops[role].price*count
   s.pools[p.name][role]-=count
   for(let i=0;i<count;i++) {
-    s.roster.push({id:s.nextId++, role, origin:p.name, joined:day(s)})
+    s.roster.push({...novice(), id:s.nextId++, role, origin:p.name, joined:day(s)})
   }
   return true
 }
@@ -92,6 +94,7 @@ export function hire(s:Campaign, role:Role, count=1) {
 export function rest(s: Campaign) {
   if (!local(s)) return
   elapse(s, 480)
+  for (const m of s.roster) m.wounded=false
   s.health = Math.min(100, s.health + 20)
 }
 export function offer(s: Campaign) {
@@ -114,8 +117,16 @@ export function courier(s: Campaign) {
   }
 }
 
+export const bounty=8
+export function transfer(s:Campaign) {
+  if(!local(s)||!s.prisoners) return false
+  s.gold+=s.prisoners*bounty
+  s.prisoners=0
+  return true
+}
+
 export function valid(s: Campaign): boolean {
-  if (!s || s.version !== 2 || !onMap(s.position)) return false
+  if (!s || s.version !== 3 || !onMap(s.position)) return false
   const goal = s.destination
   if (goal !== null) {
     if (!onMap(goal)) return false
@@ -127,6 +138,6 @@ export function valid(s: Campaign): boolean {
   return Number.isFinite(s.minutes) && s.minutes >= 0 && s.minutes < 1e10
     && [s.gold, s.health, s.deliveries].every(n => Number.isSafeInteger(n) && n >= 0)
     && s.health <= 100 && [1, 2, 4].includes(s.speed)
-    && (s.letter === null || !!place(s.letter)) && validCompany(s, day(s))
+    && (s.letter === null || !!place(s.letter)) && validCompany(s, day(s)) && validService(s)
     && Number.isSafeInteger(s.escortCutoff) && s.escortCutoff>=0 && s.escortCutoff<=s.nextId
 }

@@ -1,0 +1,103 @@
+{
+  "state": {
+    "version": 2,
+    "roster": [
+      {
+        "id": 1,
+        "role": "guard",
+        "origin": "Amberholt",
+        "joined": 1
+      },
+      {
+        "id": 2,
+        "role": "guard",
+        "origin": "Amberholt",
+        "joined": 1
+      },
+      {
+        "id": 3,
+        "role": "ranger",
+        "origin": "Amberholt",
+        "joined": 1
+      },
+      {
+        "id": 4,
+        "role": "rider",
+        "origin": "Amberholt",
+        "joined": 1
+      }
+    ],
+    "nextId": 5,
+    "morale": 75,
+    "inventory": {
+      "supplies": 7,
+      "honey": 1
+    },
+    "report": null,
+    "pools": {
+      "Amberholt": {
+        "guard": 1,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Kestrel Keep": {
+        "guard": 2,
+        "ranger": 1,
+        "rider": 2
+      },
+      "Thornwick": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Fallowden": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Sunmead": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Bluehaven": {
+        "guard": 3,
+        "ranger": 2,
+        "rider": 1
+      },
+      "Greyspire": {
+        "guard": 2,
+        "ranger": 1,
+        "rider": 2
+      },
+      "Alderfen": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Highmere": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      },
+      "Bellfield": {
+        "guard": 3,
+        "ranger": 1,
+        "rider": 0
+      }
+    },
+    "position": {
+      "x": 430,
+      "y": 463
+    },
+    "destination": null,
+    "minutes": 629.1918973075356,
+    "speed": 1,
+    "gold": 41,
+    "health": 100,
+    "deliveries": 0,
+    "letter": "Bluehaven",
+    "escortCutoff": 5
+  },
+  "time": 1797114200000
+}

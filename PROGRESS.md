@@ -1,22 +1,23 @@
-# Progress · 0.2.0 · 12 December 2026
+# Progress · 0.3.0 · 12 December 2026
 
 ## Release status
 
-- Milestone 1 merged in [PR #1](https://github.com/Isolatar/Blade-and-Banner/pull/1) at 21a6453. [GitHub Actions](https://github.com/Isolatar/Blade-and-Banner/actions/runs/49033920015) passed verification and deployment. WebKit loaded the public v0.1.0 title, all ten settlements and the Amberholt travel panel at [the Pages site](https://isolatar.github.io/Blade-and-Banner/).
-- Milestone 2 is implemented on codex/company-management. At handoff the director's approval and merge to main are pending. No Pages setting changes are needed. Verify the main deployment job and the v0.2.0 title after merging.
+- Milestone 2 merged in [PR #2](https://github.com/Isolatar/Blade-and-Banner/pull/2) at 86a9d8e. The [main workflow](https://github.com/Isolatar/Blade-and-Banner/actions/runs/49035892806) built, tested and deployed successfully. A fresh touch-enabled WebKit session loaded v0.2.0 from [GitHub Pages](https://isolatar.github.io/Blade-and-Banner/), visited Amberholt and hired a guard for 12 gold.
+- Milestone 3 is on codex/battlefield-command. Approval and main deployment are pending. Verify the next main run, live version and a complete battle before marking the public release complete.
 
-## Playable now on the review branch
+## On the milestone 3 branch
 
-Rowan can hire up to eight local recruits, inspect and dismiss each member, earn escort pay on full courier trips, carry food and honey cakes, share cakes and discard goods. Midnight pays wages, consumes supplies, replenishes local pools and updates morale. The newest recruit can desert after a shortage. A warning shows what is missing before midnight. Party shows the most recent charges. Travel remains possible even at zero gold and food.
+Open Battles from the map. Three optional contracts support direct control of Rowan or automatic resolution. Infantry, archers and riders act independently. Issue group orders, arrange line, wedge or spread, reposition, charge, flank, pause or retreat. The painted meadow contains a rise and a marsh. Fatigue, cohesion and morale affect results.
 
-The four save keys are unchanged. Existing v1 records migrate in memory with solo Rowan, previous progress and exact food counts. Overweight packs remain intact and slow travel. Manual slots are untouched until the player overwrites them. New v2 records are incompatible with the earlier game. See ARCHITECTURE.md for durable identifiers and migration.
+Campaign outcomes include persistent health, injuries, casualties, XP, two veteran branches, prisoners, gold, food and a recent report. Recruits retain their IDs. Old saves upgrade in memory and manual slots are untouched until overwritten. A pre-battle autosave preserves a recovery point. Returning from a battle applies results once and writes a new autosave. Versions 1 and 2 cannot read the new saves.
 
 ## Verification
 
-A clean npm ci, 12 Node simulation/storage cases and a strict TypeScript production build passed. Eleven Playwright checks passed locally. Both Chromium and touch-enabled WebKit completed the original delivery and a migrated courier journey including recruitment, inventory, travel across midnight, save/load, dismissal and a separate shortage and desertion scenario. WebKit ran simulated tablet taps and rotation. The two-touch injection check runs only in Chromium and is skipped on WebKit. Reviewed the new panels at 1024 × 690 and fixed the party counter layout. At 820 × 620 the zoom controls now sit in a row to keep the Bellfield label clear when centered on Rowan. An additional 311-day simulation completed 499 deliveries and 500 JSON save round trips. No physical iPad was available.
+A clean dependency install, strict TypeScript production build, 21 simulation and save tests, and 17 browser checks passed locally. Production checks cover the original campaign and party journeys plus live victory, tactical orders, pause, tablet viewport resizing, retreat, automatic battles, prisoner transfer, healing and promotion. The suite uses v1 and v2 save fixtures. Simulation tests compare automatic decisions with live equivalents and cover a retreat at 23:59. Fixed mismatched starting positions and prevented a synchronous wake tick from advancing campaign time. See ARCHITECTURE.md for timing measurements and reproduction.
 
 ## Limits and next steps
 
-- Saves stay with their browser origin. Clearing site data, private mode or conflicting tabs can lose progress. The private preview is separate from Pages.
-- Travel is straight-line. Terrain is illustrative. There are no autonomous armies, battles, troop experience, equipment or political simulation yet. The inventory currently contains two goods. Party size and costs are early balance choices.
-- After release verification, start milestone 3 with a small opt-in battle and a campaign result that applies once. Keep stable troop IDs, protect v1 and v2 saves, test retreat and return to the map, and measure frame times before scaling battles. See ROADMAP.md.
+- These are optional encounters on one battlefield. No roaming armies or dynamic world encounters yet. The current cap is nine company members versus eight rivals. Tight groups can overlap visually. A two-minute timeout counts as retreat. Combat progresses by target selection with automatic attacks in range.
+- No mid-battle saves. Browser storage remains local to each origin. Closing a tab during a battle returns to the pre-battle snapshot when saving is available. Avoid concurrent tabs.
+- WebKit tablet emulation does not establish physical iPad performance. Pinch injection runs only in Chromium. No physical iPad was available.
+- After release verification, start milestone 4 with seeded autonomous parties, timed objectives and world events. Connect encounters to the existing battle snapshot and result path. Keep deterministic replay, daily company upkeep and save migrations covered. Use ROADMAP.md for the full scope.

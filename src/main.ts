@@ -3,7 +3,10 @@ import '@fontsource/cinzel/latin-700.css'
 import './style.css'
 import { icon, building } from './art.ts'
 import { places, place, realms, type Place, type Point, onMap, distance } from './world.ts'
-import { deliveryPay, pace, advance, buy, clock, courier, day, hour, local, offer, price, rest, reward, start, travel, type Campaign } from './simulation.ts'
+import { battleReport, encounters } from './battle-panel.ts'
+import { settle } from './results.ts'
+import type { Battle } from './battle.ts'
+import { transfer, bounty, deliveryPay, pace, advance, buy, clock, courier, day, hour, local, offer, price, rest, reward, start, travel, type Campaign } from './simulation.ts'
 import { affordable, size, wages, foodDays, overloaded } from './company.ts'
 import { showCompany, warning, report, type Tab } from './company-panel.ts'
 import { latest, read, slots, write } from './saves.ts'
@@ -19,6 +22,7 @@ const speeds = document.querySelectorAll<HTMLButtonElement>('[data-speed]')
 let state = start()
 let atlas: Atlas | undefined
 let running = false
+let fighting = false
 let paused = false
 let lastSave = 0
 let messageTimer = 0
@@ -131,6 +135,9 @@ function guide() {
   <p><strong>Provisions.</strong> Each traveller eats one food at midnight. Without food you travel at half speed. Rest for eight hours or buy supplies in any settlement.</p>
   <p><strong>Company.</strong> Tap the people icon to inspect your party or inventory. In a settlement you can hire escorts and buy goods. Every escort who stays from letter pickup to delivery earns a bonus.</p>
   <p><strong>Upkeep.</strong> Pay wages and feed your recruits at midnight. A shortfall costs 25 morale per resource. At 25 or below after a shortfall, your newest recruit deserts. Share a honey cake to raise morale.</p>
+  <p><strong>Battles.</strong> Select Battles or press B. Lead a fight or auto-resolve. Tap ground to move Rowan and a rival to pursue. Engage selects the nearest rival. In battle use WASD, E to engage, Space to pause or Esc to retreat.</p>
+  <p><strong>Orders.</strong> Select all or one group. Cycle formation to regroup. Move then tap to position them, Hold to stand, Follow to escort, Charge to advance or Flank to approach from the side. Nearby allies take less damage. Green bars show stamina. A battle lasting two minutes ends in retreat.</p>
+  <p><strong>Recovery.</strong> Rest eight hours at a settlement to heal wounded recruits and restore 20 health. Fallen soldiers are gone. Redeem prisoners at settlements. Open Party to promote veterans at 4 XP.</p>
   <p><strong>Time.</strong> Menus pause time. Use the clock controls to pause or change speed. On a keyboard use Space, 1/2/4, arrows or WASD, +/−, C to center, P for party, I for inventory and Esc for menus.</p>
   <p><strong>Saves.</strong> Continue opens the latest save. Autosaves and three manual slots stay in this browser. Clearing site data removes them.</p>`)
   action('Understood',close,'primary')
@@ -153,9 +160,37 @@ function company(tab:Tab='Party') {
     back:()=>here ? inspect(here) : close()
   })
 }
+function battles() {
+  if(!running || fighting || !atlas) return
+  const controls={
+    action, panel, close,
+    enter:()=>{
+      autosave()
+      fighting=true
+      output.hidden=true
+      close()
+      campaign.hidden=true
+      atlas!.game.loop.sleep()
+    },
+    finish:(b:Battle)=>{
+      const result=settle(state,b)
+      campaign.hidden=false
+      // Phaser's wake immediately runs one frame. Keep campaign time frozen through it.
+      atlas!.game.loop.wake()
+      fighting=false
+      lastHUD=''
+      refresh()
+      const saved=autosave()
+      if(result) battleReport(result,controls)
+      if(!saved) el('panel').insertAdjacentHTML('beforeend','<p>Autosave unavailable. Keep the game open.</p>')
+    }
+  }
+  encounters(state,controls)
+}
 function stats() {
   panel('Rowan',`<p>Level 1 · Unaligned adventurer</p>
-    <dl><dt>Health</dt><dd>${state.health} / 100</dd>
+    <dl><dt>Battles</dt><dd>${state.battles}</dd><dt>Prisoners</dt><dd>${state.prisoners}</dd>
+    <dt>Health</dt><dd>${state.health} / 100</dd>
     <dt>Gold</dt><dd>${state.gold}</dd><dt>Supplies</dt><dd>${foodDays(state)} days</dd>
     <dt>Party size</dt><dd>${size(state)}</dd><dt>Daily wages</dt><dd>${wages(state)} gold</dd><dt>Letters delivered</dt><dd>${state.deliveries}</dd></dl>`,
     'Character')
@@ -208,6 +243,7 @@ function inspect(p: Place) {
   } else if (state.letter===p.name) {
     action('Deliver letter · +'+deliveryPay(state)+' gold',()=>perform(courier),'primary')
   } else action('View route to '+state.letter,()=>inspect(place(state.letter!)!))
+  if(state.prisoners) action('Hand over '+state.prisoners+(state.prisoners===1?' prisoner':' prisoners')+' · +'+state.prisoners*bounty+' gold',()=>perform(transfer))
   action('Recruit & manage party',()=>company('Recruit'))
   action('Inventory & provisions',()=>company('Inventory'))
   action('Buy 1 supply · '+price+' gold',()=>perform(buy),'',!affordable(state,'supplies'))
@@ -246,7 +282,7 @@ function refresh() {
 }
 
 function tick(dt: number) {
-  if (!running || paused || document.hidden || dialog.open) return
+  if (!running || fighting || paused || document.hidden || dialog.open) return
   const before=day(state)
   const arrival = advance(state,dt)
   refresh()
@@ -277,6 +313,8 @@ button('atlas').innerHTML = icon('atlas')
 button('center').innerHTML = icon('compass')
 button('menu').onclick = menu
 button('atlas').onclick = directory
+button('battles').innerHTML=icon('guard')+'Battles'
+button('battles').onclick=battles
 button('hero').onclick = stats
 button('company').onclick = ()=>company()
 button('warning').onclick = ()=>company(overloaded(state)?'Inventory':'Party')
@@ -295,7 +333,7 @@ button('plus').onclick = ()=>atlas?.magnify(1.25)
 button('minus').onclick = ()=>atlas?.magnify(0.8)
 button('center').onclick = ()=>atlas?.center()
 window.addEventListener('keydown',e=>{
-  if (!running || dialog.open || e.altKey || e.metaKey || e.ctrlKey || !atlas) return
+  if (!running || fighting || dialog.open || e.altKey || e.metaKey || e.ctrlKey || !atlas) return
   const key = e.key.toLowerCase()
   if (key===' ') {
     e.preventDefault()
@@ -303,6 +341,7 @@ window.addEventListener('keydown',e=>{
   }
   if (key==='escape') { e.preventDefault(); menu() }
   if (['1','2','4'].includes(key)) speed(Number(key))
+  if (key==='b') battles()
   if (key==='p') company()
   if (key==='i') company('Inventory')
   if (key==='c') atlas.center()

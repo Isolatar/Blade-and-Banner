@@ -13,3 +13,7 @@ The director uses an iPad and should never need a terminal. Handle setup, code, 
 ## Campaign regression checks
 
 Keep tests/fixtures/courier-v1.json as an unmodified legacy record. Maintain the full courier, recruitment, upkeep and reload journey alongside new scenarios. Do not reuse retired troop IDs or reorder the stored roster. Calculate costs and previews from the same definitions. Exercise time boundaries during both travel and settlement rest. Never test against a player's real browser saves.
+
+## Battle regression checks
+
+Preserve the v2 company fixture alongside the v1 courier. Keep battle state separate from campaign saves. Use the same fixed-step simulation for live and automatic play, and settle results once. Test interrupted encounters, retreat near midnight, roster changes, daily field locks, report replay and return to the map. When changing scale or rendering, run the repeatable profile described in ARCHITECTURE.md. Report browser measurements separately from actual device tests.

@@ -10,7 +10,7 @@ Launch, start a campaign, explore two kingdoms with two towns, two castles and s
 
 ## 2 · 0.2.0 · A company of travellers
 
-Implemented on the review branch. Approval and deployment pending.
+Released on GitHub Pages. [Deployment verification](https://github.com/Isolatar/Blade-and-Banner/actions/runs/49035892806) passed.
 
 1. Add stable troop and item definitions plus persistent roster and inventory entries. Migrate v1 campaigns with Rowan alone, retaining all existing assets, location, travel, time and active deliveries.
 2. Put priced recruits in local pools with capped replenishment. Allow inspecting, hiring and dismissing. Show affordable counts and enforce funds and party capacity at purchase.
@@ -20,6 +20,8 @@ Implemented on the review branch. Approval and deployment pending.
 Pass when a player can hire, inspect, carry items, travel across midnight, pay wages, see a shortage consequence, dismiss and save/reload. Check migration, negative balances, zero recruits, insufficient funds, duplicate charges, full inventory and frame-rate independence. Run a touch journey with a party.
 
 ## 3 · 0.3.0 · Battlefield command
+
+Implemented on codex/battlefield-command, pending approval. Three optional contracts share a single battlefield. Maximum tested configuration is nine versus eight. Repeat the checks in ARCHITECTURE.md before increasing that limit, using device data when available.
 
 Offer opt-in encounters, direct character movement, individual agents, infantry, archers, cavalry, terrain, fatigue, cohesion, formation orders, charges, flanking and retreat. Add auto-resolution, prisoners, injuries, persistent soldier experience, branching upgrades and loot. Pass when both battle modes return one consistent result to the campaign without duplicated rewards. Measure performance at small sizes and record the safe limit before expanding.
 
